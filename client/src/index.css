@@ -1,0 +1,343 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme — CivicProof rich civic-tech palette */
+    --background: 245, 245, 235; /* #F5F5EB */
+    --foreground: 40, 55, 44; /* #28372C */
+
+    --card: 255, 255, 255; /* #FFFFFF */
+    --card-foreground: 40, 55, 44;
+
+    --popover: 255, 255, 255;
+    --popover-foreground: 40, 55, 44;
+
+    --primary: 82, 107, 78; /* #526B4E dark olive */
+    --primary-foreground: 255, 255, 255;
+
+    --secondary: 238, 240, 229; /* #EEF0E5 */
+    --secondary-foreground: 40, 55, 44;
+
+    --muted: 238, 240, 229; /* #EEF0E5 */
+    --muted-foreground: 105, 117, 104; /* #697568 */
+
+    --accent: 220, 230, 211; /* #DCE6D3 light sage */
+    --accent-foreground: 40, 55, 44;
+
+    --destructive: 217, 70, 56;
+    --destructive-foreground: 255, 255, 255;
+
+    --border: 224, 228, 216; /* #E0E4D8 */
+    --input: 224, 228, 216;
+    --ring: 132, 155, 120; /* #849B78 */
+
+    --radius: 0.75rem;
+
+    /* CivicProof extended semantic tokens (light) */
+    --cp-background: 245, 245, 235; /* #F5F5EB */
+    --cp-background-secondary: 238, 240, 229; /* #EEF0E5 */
+    --cp-foreground: 40, 55, 44; /* #28372C */
+    --cp-card: 255, 255, 255; /* #FFFFFF */
+    --cp-card-foreground: 40, 55, 44;
+    --cp-elevated: 255, 255, 255;
+    --cp-popover: 255, 255, 255;
+    --cp-popover-foreground: 40, 55, 44;
+    --cp-muted: 238, 240, 229; /* #EEF0E5 */
+    --cp-muted-foreground: 105, 117, 104; /* #697568 */
+    --cp-border: 224, 228, 216; /* #E0E4D8 */
+    --cp-input: 224, 228, 216;
+    --cp-ring: 132, 155, 120; /* #849B78 */
+
+    --cp-sage-surface: 220, 230, 211; /* #DCE6D3 */
+    --cp-sage-light: 220, 230, 211; /* #DCE6D3 */
+    --cp-deep-olive: 82, 107, 78; /* #526B4E */
+    --cp-dark-olive: 82, 107, 78; /* #526B4E */
+    --cp-sage-green: 132, 155, 120; /* #849B78 */
+    --cp-lime-accent: 196, 220, 131; /* #C4DC83 */
+    --cp-orange-accent: 233, 149, 96; /* #E99560 */
+    --cp-muted-teal: 131, 170, 160; /* #83AAA0 */
+    --cp-warm-sand: 233, 221, 200; /* #E9DDC8 */
+
+    /* Badge surfaces and their accessible foregrounds (light) */
+    --cp-badge-success-bg: 220, 230, 211; /* #DCE6D3 */
+    --cp-badge-success-fg: 40, 55, 44; /* #28372C */
+    --cp-badge-progress-bg: 245, 224, 208; /* #F5E0D0 */
+    --cp-badge-progress-fg: 140, 72, 38; /* #8C4826 */
+    --cp-badge-info-bg: 222, 231, 221; /* #DDE7DD */
+    --cp-badge-info-fg: 44, 74, 59; /* #2C4A3B */
+    --cp-badge-danger-bg: 245, 214, 209; /* #F5D6D1 */
+    --cp-badge-danger-fg: 158, 40, 32; /* #9E2820 */
+    --cp-badge-warn-bg: 240, 228, 190; /* #F0E4BE */
+    --cp-badge-warn-fg: 120, 92, 38; /* #785C26 */
+
+    /* Text used on lime and orange surfaces in both themes */
+    --cp-on-lime: 23, 29, 25; /* #171D19 */
+    --cp-on-orange: 23, 29, 25; /* #171D19 */
+
+    /* Citizen Dashboard semantic tokens (light) */
+    --cd-bg: 245, 245, 235; /* #F5F5EB page background */
+    --cd-bg-secondary: 238, 240, 229; /* #EEF0E5 secondary section background */
+    --cd-deep-green: 82, 107, 78; /* #526B4E deep olive */
+    --cd-sidebar: 32, 60, 43; /* #203C2B navigation green */
+    --cd-sidebar-hover: 41, 74, 53; /* #294A35 */
+    --cd-surface: 255, 255, 255; /* #FFFFFF white elevated surface */
+    --cd-elevated: 220, 230, 211; /* #DCE6D3 pale green surface */
+    --cd-soft-sage: 220, 230, 211; /* #DCE6D3 pale green surface */
+    --cd-primary-sage: 132, 155, 120; /* #849B78 */
+    --cd-secondary-sage: 175, 201, 178; /* #AFC9B2 */
+    --cd-lime: 196, 220, 131; /* #C4DC83 */
+    --cd-beige: 233, 222, 200; /* #E9DEC8 */
+    --cd-orange: 233, 149, 96; /* #E99560 */
+    --cd-text: 40, 55, 44; /* #28372C */
+    --cd-text-muted: 105, 117, 104; /* #697568 */
+    --cd-border: 224, 228, 216; /* #E0E4D8 */
+
+    /* Olive scale tokens (light) */
+    --cp-olive-50: 245, 245, 235;
+    --cp-olive-100: 238, 240, 229;
+    --cp-olive-200: 220, 230, 211;
+    --cp-olive-300: 191, 207, 181;
+    --cp-olive-400: 147, 169, 136;
+    --cp-olive-500: 132, 155, 120; /* #849B78 */
+    --cp-olive-600: 82, 107, 78; /* #526B4E */
+    --cp-olive-700: 63, 86, 65;
+    --cp-olive-800: 40, 55, 44; /* #28372C */
+    --cp-olive-900: 36, 56, 40;
+    --cp-olive-950: 24, 34, 27;
+
+    --cp-primary-50: 245, 245, 235;
+    --cp-primary-100: 238, 240, 229;
+    --cp-primary-200: 220, 230, 211;
+    --cp-primary-300: 191, 207, 181;
+    --cp-primary-400: 147, 169, 136;
+    --cp-primary-500: 132, 155, 120; /* #849B78 */
+    --cp-primary-600: 82, 107, 78; /* #526B4E */
+    --cp-primary-700: 63, 86, 65;
+    --cp-primary-800: 40, 55, 44; /* #28372C */
+    --cp-primary-900: 36, 56, 40;
+    --cp-primary-950: 24, 34, 27;
+  }
+
+  .dark {
+    /* Dark theme — layered charcoal-green & sage */
+    --background: 23, 29, 25; /* #171D19 */
+    --foreground: 237, 241, 232; /* #EDF1E8 */
+
+    --card: 38, 53, 44; /* #26352C */
+    --card-foreground: 237, 241, 232;
+
+    --popover: 45, 59, 49; /* #2D3B31 */
+    --popover-foreground: 237, 241, 232;
+
+    --primary: 145, 169, 133; /* #91A985 */
+    --primary-foreground: 23, 29, 25; /* #171D19 */
+
+    --secondary: 32, 42, 35; /* #202A23 */
+    --secondary-foreground: 237, 241, 232;
+
+    --muted: 32, 42, 35; /* #202A23 */
+    --muted-foreground: 177, 189, 174; /* #B1BDAE */
+
+    --accent: 45, 59, 49; /* #2D3B31 */
+    --accent-foreground: 237, 241, 232;
+
+    --destructive: 239, 68, 68;
+    --destructive-foreground: 255, 255, 255;
+
+    --border: 57, 71, 59; /* #39473B */
+    --input: 57, 71, 59;
+    --ring: 145, 169, 133;
+
+    /* CivicProof extended semantic tokens (dark) */
+    --cp-background: 23, 29, 25; /* #171D19 */
+    --cp-background-secondary: 32, 42, 35; /* #202A23 */
+    --cp-foreground: 237, 241, 232; /* #EDF1E8 */
+    --cp-card: 38, 53, 44; /* #26352C */
+    --cp-card-foreground: 237, 241, 232;
+    --cp-elevated: 45, 59, 49; /* #2D3B31 */
+    --cp-popover: 45, 59, 49;
+    --cp-popover-foreground: 237, 241, 232;
+    --cp-muted: 32, 42, 35; /* #202A23 */
+    --cp-muted-foreground: 177, 189, 174; /* #B1BDAE */
+    --cp-border: 57, 71, 59; /* #39473B */
+    --cp-input: 57, 71, 59;
+    --cp-ring: 145, 169, 133;
+
+    --cp-sage-surface: 45, 59, 49; /* #2D3B31 */
+    --cp-sage-light: 45, 59, 49; /* #2D3B31 */
+    --cp-deep-olive: 113, 138, 104; /* #718A68 */
+    --cp-dark-olive: 145, 169, 133; /* #91A985 */
+    --cp-sage-green: 145, 169, 133; /* #91A985 */
+    --cp-lime-accent: 185, 215, 128; /* #B9D780 */
+    --cp-orange-accent: 230, 154, 104; /* #E69A68 */
+    --cp-muted-teal: 120, 169, 155; /* #78A99B */
+    --cp-warm-sand: 215, 200, 169; /* #D7C8A9 */
+
+    /* Badge surfaces and their accessible foregrounds (dark) */
+    --cp-badge-success-bg: 45, 62, 45; /* #2D3E2D */
+    --cp-badge-success-fg: 200, 225, 190; /* #C8E1BE */
+    --cp-badge-progress-bg: 62, 48, 38; /* #3E3026 */
+    --cp-badge-progress-fg: 240, 190, 150; /* #F0BE96 */
+    --cp-badge-info-bg: 40, 58, 48; /* #283A30 */
+    --cp-badge-info-fg: 190, 210, 195; /* #BED2C3 */
+    --cp-badge-danger-bg: 62, 40, 38; /* #3E2826 */
+    --cp-badge-danger-fg: 240, 150, 140; /* #F0968C */
+    --cp-badge-warn-bg: 62, 54, 36; /* #3E3624 */
+    --cp-badge-warn-fg: 235, 210, 150; /* #EBD296 */
+
+    /* Text used on lime and orange surfaces in both themes */
+    --cp-on-lime: 23, 29, 25; /* #171D19 */
+    --cp-on-orange: 23, 29, 25; /* #171D19 */
+
+    /* Citizen Dashboard semantic tokens (dark) */
+    --cd-bg: 23, 29, 25; /* #171D19 page background */
+    --cd-bg-secondary: 32, 42, 35; /* #202A23 secondary background */
+    --cd-deep-green: 113, 138, 104; /* #718A68 */
+    --cd-sidebar: 23, 29, 25; /* #171D19 navigation background */
+    --cd-sidebar-hover: 32, 42, 35; /* #202A23 */
+    --cd-surface: 38, 53, 44; /* #26352C primary surface */
+    --cd-elevated: 45, 59, 49; /* #2D3B31 elevated surface */
+    --cd-soft-sage: 45, 59, 49; /* #2D3B31 */
+    --cd-primary-sage: 145, 169, 133; /* #91A985 */
+    --cd-secondary-sage: 113, 138, 104; /* #718A68 */
+    --cd-lime: 185, 215, 128; /* #B9D780 */
+    --cd-beige: 106, 89, 66; /* #6A5942 */
+    --cd-orange: 230, 154, 104; /* #E69A68 */
+    --cd-text: 237, 241, 232; /* #EDF1E8 */
+    --cd-text-muted: 177, 189, 174; /* #B1BDAE */
+    --cd-border: 57, 71, 59; /* #39473B */
+
+    /* Olive scale tokens (dark) */
+    --cp-olive-50: 23, 29, 25;
+    --cp-olive-100: 32, 42, 35;
+    --cp-olive-200: 38, 53, 44;
+    --cp-olive-300: 45, 59, 49;
+    --cp-olive-400: 132, 155, 120;
+    --cp-olive-500: 145, 169, 133; /* #91A985 */
+    --cp-olive-600: 177, 189, 174;
+    --cp-olive-700: 205, 215, 200;
+    --cp-olive-800: 224, 231, 218;
+    --cp-olive-900: 237, 241, 232;
+    --cp-olive-950: 245, 245, 235;
+
+    --cp-primary-50: 23, 29, 25;
+    --cp-primary-100: 32, 42, 35;
+    --cp-primary-200: 38, 53, 44;
+    --cp-primary-300: 45, 59, 49;
+    --cp-primary-400: 132, 155, 120;
+    --cp-primary-500: 145, 169, 133; /* #91A985 */
+    --cp-primary-600: 177, 189, 174;
+    --cp-primary-700: 205, 215, 200;
+    --cp-primary-800: 224, 231, 218;
+    --cp-primary-900: 237, 241, 232;
+    --cp-primary-950: 245, 245, 235;
+  }
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--cp-border));
+  }
+
+  body {
+    font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--cp-background));
+    color: rgb(var(--cp-foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  /* Forms: readable surfaces, placeholders and focus states in both themes */
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--cp-muted-foreground));
+    opacity: 1;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+@keyframes cpFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cp-fade-in-up {
+  animation: cpFadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-delay-1 {
+  animation-delay: 80ms;
+}
+
+.cp-delay-2 {
+  animation-delay: 160ms;
+}
+
+.cp-delay-3 {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-fade-in-up,
+  .cp-delay-1,
+  .cp-delay-2,
+  .cp-delay-3 {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Fix browser autofill styling - ensure readable text in all themes */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--cp-card)) inset !important;
+  -webkit-text-fill-color: rgb(var(--cp-foreground)) !important;
+  caret-color: rgb(var(--cp-foreground));
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill:active,
+.dark select:-webkit-autofill,
+.dark select:-webkit-autofill:hover,
+.dark select:-webkit-autofill:focus,
+.dark select:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--cp-card)) inset !important;
+  -webkit-text-fill-color: rgb(var(--cp-foreground)) !important;
+}
+
+/* Firefox autofill fix */
+input:-moz-autofill,
+textarea:-moz-autofill,
+select:-moz-autofill {
+  background-color: rgb(var(--cp-card)) !important;
+  color: rgb(var(--cp-foreground)) !important;
+}

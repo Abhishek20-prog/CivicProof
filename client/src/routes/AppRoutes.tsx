@@ -1,0 +1,177 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { AuthenticationGuard } from './AuthenticationGuard'
+import { RoleGuard } from './RoleGuard'
+import { PublicLayout } from '../layouts/PublicLayout'
+import { CitizenLayout } from '../layouts/CitizenLayout'
+import { WorkerLayout } from '../layouts/WorkerLayout'
+import { AuthorityLayout } from '../layouts/AuthorityLayout'
+import { UnauthorizedPage } from './UnauthorizedPage'
+import { NotFoundPage } from './NotFoundPage'
+import { LoginPage } from '../features/auth/LoginPage'
+import { RegisterPage } from '../features/auth/RegisterPage'
+import { ComplaintList } from '../features/complaints/ComplaintList'
+import { ComplaintForm } from '../features/complaints/ComplaintForm'
+import { ComplaintDetail } from '../features/complaints/ComplaintDetail'
+import { DepartmentList } from '../features/departments/DepartmentList'
+import { DepartmentForm } from '../features/departments/DepartmentForm'
+import { AuthorityList } from '../features/authority/AuthorityList'
+import { AuthorityForm } from '../features/authority/AuthorityForm'
+import { AssignmentList } from '../features/assignments/AssignmentList'
+import { AssignmentForm } from '../features/assignments/AssignmentForm'
+import { WorkOrderList } from '../features/work-orders/WorkOrderList'
+import { WorkOrderForm } from '../features/work-orders/WorkOrderForm'
+import { EvidenceList } from '../features/evidence/EvidenceList'
+import { EvidenceForm } from '../features/evidence/EvidenceForm'
+
+import { LandingPage } from '../pages/LandingPage'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <PublicLayout />,
+    children: [
+      {
+        index: true,
+        element: <LandingPage />,
+      },
+      {
+        path: 'login',
+        element: <LoginPage />,
+      },
+      {
+        path: 'register',
+        element: <RegisterPage />,
+      },
+    ],
+  },
+  {
+    path: '/',
+    element: <AuthenticationGuard />,
+    children: [
+      {
+        path: '/',
+        element: <CitizenLayout />,
+        children: [
+          {
+            path: 'complaints',
+            element: <ComplaintList />,
+          },
+          {
+            path: 'complaints/new',
+            element: <ComplaintForm />,
+          },
+          {
+            path: 'complaints/:id',
+            element: <ComplaintDetail />,
+          },
+          {
+            path: 'evidence',
+            element: <EvidenceList />,
+          },
+          {
+            path: 'evidence/new',
+            element: <EvidenceForm />,
+          },
+          {
+            path: 'evidence/:id',
+            element: <EvidenceForm />,
+          },
+        ],
+      },
+      {
+        path: '/',
+        element: <WorkerLayout />,
+        children: [
+          {
+            path: 'work-orders',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <WorkOrderList />
+            </RoleGuard>,
+          },
+          {
+            path: 'work-orders/new',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <WorkOrderForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'work-orders/:id',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <WorkOrderForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'assignments',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <AssignmentList />
+            </RoleGuard>,
+          },
+          {
+            path: 'assignments/new',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <AssignmentForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'assignments/:id',
+            element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
+              <AssignmentForm />
+            </RoleGuard>,
+          },
+        ],
+      },
+      {
+        path: '/',
+        element: <AuthorityLayout />,
+        children: [
+          {
+            path: 'authority',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <AuthorityList />
+            </RoleGuard>,
+          },
+          {
+            path: 'authority/new',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <AuthorityForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'authority/:id',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <AuthorityForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'departments',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <DepartmentList />
+            </RoleGuard>,
+          },
+          {
+            path: 'departments/new',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <DepartmentForm />
+            </RoleGuard>,
+          },
+          {
+            path: 'departments/:id',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <DepartmentForm />
+            </RoleGuard>,
+          },
+        ],
+      },
+      {
+        path: '/unauthorized',
+        element: <UnauthorizedPage />,
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: <NotFoundPage />,
+  },
+])
+
+export default router

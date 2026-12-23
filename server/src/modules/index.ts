@@ -1,0 +1,21 @@
+import authRouter from './auth/auth.routes'
+import usersRouter from './users/user.routes'
+import departmentsRouter from './departments/departments.routes'
+import complaintsRouter from './complaints/complaints.routes'
+import authorityRouter from './authority/authority.routes'
+import assignmentsRouter from './assignments/assignments.routes'
+import workOrdersRouter from './work-orders/work-orders.routes'
+import evidenceRouter from './evidence/evidence.routes'
+
+export const moduleRouters = [
+  { path: '/auth', router: authRouter },
+  { path: '/users', router: usersRouter },
+  { path: '/departments', router: departmentsRouter },
+  { path: '/complaints', router: complaintsRouter },
+  { path: '/authority', router: authorityRouter },
+  { path: '/assignments', router: assignmentsRouter },
+  { path: '/work-orders', router: workOrdersRouter },
+  { path: '/evidence', router: evidenceRouter },
+]
+
+export { authRouter, usersRouter, departmentsRouter, complaintsRouter, authorityRouter, assignmentsRouter, workOrdersRouter, evidenceRouter }
