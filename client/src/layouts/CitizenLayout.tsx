@@ -1,183 +1,301 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { LogOut, Menu, X, FileText, Mail, ChevronRight, ShieldCheck } from 'lucide-react'
+import {
+  LogOut,
+  Menu,
+  X,
+  Home,
+  FileText,
+  Image as ImageIcon,
+  Bell,
+  User as UserIcon,
+  Settings,
+  ChevronDown,
+} from 'lucide-react'
 import { useAuthStore } from '../stores/auth'
-import type { UserRole } from '../stores/auth'
 import { BrandLogo, ThemeToggleCompact } from '../components'
+import { complaintsApi } from '../features/complaints/api'
 
 const NAV_ITEMS = [
-  { to: '/complaints', label: 'nav.complaints', icon: FileText },
-  { to: '/evidence', label: 'nav.evidence', icon: Mail },
+  { to: '/dashboard', label: 'Dashboard', icon: Home },
+  { to: '/complaints', label: 'Complaints', icon: FileText },
+  { to: '/evidence', label: 'Evidence', icon: ImageIcon },
+  { to: '/notifications', label: 'Notifications', icon: Bell, hasBadge: true },
+  { to: '/profile', label: 'Profile', icon: UserIcon },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
+function getUserDisplayName(email?: string | null, displayName?: string | null): string {
+  if (displayName && displayName.trim()) return displayName.trim()
+  if (!email) return 'Citizen'
+  const local = email.split('@')[0] || 'Citizen'
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'CP'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
 export const CitizenLayout: React.FC = () => {
-  const { t } = useTranslation(['nav', 'common', 'auth'])
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
   const location = useLocation()
-  const [sidebarOpen, setSidebarOpen] = React.useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [portalOpen, setPortalOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+
+  // Derive real unread notification count from active complaint updates (no hardcoded fake numbers)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  React.useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    complaintsApi
+      .listComplaints({ page: 1, limit: 20 })
+      .then((res) => {
+        if (cancelled) return
+        const count = (res?.complaints ?? []).filter(
+          (c) => c.status === 'IN_PROGRESS' || c.status === 'ACKNOWLEDGED' || c.status === 'ASSIGNED',
+        ).length
+        setUnreadCount(count)
+      })
+      .catch(() => {
+        // Keep 0 on error or unauthenticated test environments
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  const displayName = getUserDisplayName(user?.email, user?.profile?.displayName)
+  const initials = getInitials(displayName)
 
   const handleLogout = () => {
+    setSidebarOpen(false)
+    setPortalOpen(false)
+    setUserMenuOpen(false)
     logout()
     navigate('/')
   }
-
-  const roleLabel: Record<UserRole, string> = {
-    CITIZEN: 'Citizen',
-    FIELD_WORKER: 'Field Worker',
-    SUPERVISOR: 'Supervisor',
-    AUTHORITY: 'Authority',
-    HIGHER_AUTHORITY: 'Higher Authority',
-    PUBLIC_VISITOR: 'Public Visitor',
-  }
-
-  const currentSectionLabel = location.pathname.startsWith('/evidence')
-    ? t('nav.evidence')
-    : location.pathname.startsWith('/complaints/new')
-      ? 'Submit Complaint'
-      : t('nav.complaints')
 
   return (
     <div className="min-h-screen bg-cd-bg text-cd-text md:flex transition-colors duration-200">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-cd-sidebar/60 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Deep Civic Green Sidebar */}
+      {/* Warm Cream / Deep Forest Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-cd-sidebar text-cd-beige flex flex-col justify-between transform transition-transform duration-300 ease-out md:translate-x-0 md:sticky md:top-0 md:h-screen md:shrink-0 overflow-hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-cd-sidebar text-cd-text border-r border-[#E3E6D8] dark:border-cd-border flex flex-col justify-between transform transition-transform duration-300 ease-out md:translate-x-0 md:sticky md:top-0 md:h-screen md:shrink-0 overflow-hidden ${
           sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
-        <div className="relative z-10">
+        <div className="relative z-10 flex flex-col">
           {/* Logo Header */}
           <div className="flex items-center justify-between h-20 px-6">
-            <Link to="/" className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime rounded-lg">
-              <BrandLogo
-                imgClassName="h-10 [filter:drop-shadow(0_0_2px_rgba(245,243,233,0.92))_brightness(1.3)]"
-              />
+            <Link
+              to="/dashboard"
+              className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime rounded-lg"
+            >
+              <BrandLogo imgClassName="h-9" />
             </Link>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close navigation menu"
-              className="md:hidden p-2 rounded-lg text-cd-beige/70 hover:text-cd-beige hover:bg-cd-sidebar-hover transition"
+              className="md:hidden p-2 rounded-lg text-cd-text-muted hover:text-cd-text hover:bg-cd-sidebar-hover transition"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          {/* Navigation */}
+          {/* Navigation Links */}
           <nav className="px-4 pt-2 space-y-1.5" aria-label="Citizen Navigation">
-            <div className="px-3 py-2 text-[11px] font-bold text-cd-soft-sage/65 uppercase tracking-[0.16em]">
-              {t('nav.navigation')}
-            </div>
-
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon
-              const isActive = location.pathname.startsWith(item.to)
+              const isActive =
+                item.to === '/dashboard'
+                  ? location.pathname === '/dashboard'
+                  : location.pathname.startsWith(item.to)
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={() => setSidebarOpen(false)}
-                  className={`group relative flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime ${
+                  className={`group relative flex items-center justify-between px-3.5 py-2.5 text-sm rounded-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime ${
                     isActive
-                      ? 'bg-cd-lime text-cd-deep-green shadow-md'
-                      : 'text-cd-beige/85 hover:bg-cd-sidebar-hover hover:text-cd-beige'
+                      ? 'bg-[#E3EAD8] dark:bg-[#27382C] text-[#143D2B] dark:text-[#EDF1E8] font-bold shadow-sm'
+                      : 'text-cd-text-muted font-medium hover:bg-[#EDF1E6] dark:hover:bg-cd-sidebar-hover/70 hover:text-cd-text'
                   }`}
                 >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-105 ${
-                      isActive ? 'text-cd-deep-green' : 'text-cd-soft-sage'
-                    }`}
-                  />
-                  <span>{t(item.label)}</span>
+                  <span className="flex items-center gap-3">
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-105 ${
+                        isActive ? 'text-cd-deep-green dark:text-cd-lime' : 'text-cd-text-muted'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.hasBadge && unreadCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-cd-orange text-white text-[11px] font-bold">
+                      {unreadCount}
+                    </span>
+                  )}
                 </Link>
               )
             })}
-
-            {/* Account Section */}
-            <div className="pt-6">
-              <div className="px-3 py-2 text-[11px] font-bold text-cd-soft-sage/65 uppercase tracking-[0.16em] border-t border-white/10 pt-5">
-                {t('nav.account')}
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-cd-beige/85 rounded-xl hover:bg-cd-sidebar-hover/80 hover:text-cd-orange transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime"
-              >
-                <LogOut className="h-4 w-4 shrink-0 text-cd-soft-sage/80" />
-                <span>{t('auth.signOut')}</span>
-              </button>
-            </div>
           </nav>
         </div>
 
-        {/* Subtle Civic Silhouette Footer Decoration */}
-        <div aria-hidden="true" className="relative mt-auto pt-8 pointer-events-none select-none opacity-25">
-          <svg
-            viewBox="0 0 256 96"
-            fill="none"
-            className="w-full h-24 text-cd-soft-sage"
-            preserveAspectRatio="xMidYMax slice"
+        {/* Bottom India Gate Artwork + Logout (Logout kept clear below artwork) */}
+        <div className="relative mt-auto pt-36 pb-4 px-4">
+          {/* Soft sage gradient + low-opacity India Gate positioned above Logout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-60 overflow-hidden"
           >
-            <path
-              d="M0 96V76H24V58H36V44H44V58H56V76H76V40L92 26L108 40V76H122V52H144V76H164V34H172V20H180V34H188V76H212V56H236V76H256V96H0Z"
-              fill="currentColor"
+            <div className="absolute inset-0 bg-gradient-to-t from-[#5C7A52]/40 via-[#B9C9A6]/20 to-transparent dark:from-[#0C120E]/80 dark:via-[#1E2E23]/40 dark:to-transparent" />
+            <img
+              src="/images/sidebar-india-gate.png"
+              alt=""
+              className="absolute bottom-14 left-1/2 -translate-x-1/2 w-44 max-w-none h-auto object-contain opacity-25 dark:opacity-15"
             />
-            <path
-              d="M0 96C52 80 104 80 156 96H0Z"
-              fill="rgb(var(--cd-lime))"
-              fillOpacity="0.45"
-            />
-          </svg>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="relative z-20 w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#143D2B] dark:text-cd-beige rounded-xl bg-white/40 dark:bg-white/5 hover:bg-white/75 dark:hover:bg-cd-sidebar-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span>Logout</span>
+          </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Clean Warm Ivory / Dark Topbar */}
-        <header className="sticky top-0 z-20 bg-cd-bg/90 backdrop-blur-md supports-[backdrop-filter]:bg-cd-bg/80">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-20 bg-cd-bg/85 backdrop-blur-md">
           <div className="flex items-center justify-between h-16 px-4 sm:px-6 lg:px-8 gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+            {/* Left: Mobile Menu + Citizen Portal Pill */}
+            <div className="flex items-center gap-3 min-w-0 relative">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open navigation menu"
-                className="md:hidden p-2 rounded-xl bg-cd-surface text-cd-text hover:bg-cd-soft-sage transition"
+                className="md:hidden p-2 rounded-xl bg-cd-surface border border-cd-border text-cd-text hover:bg-cd-soft-sage transition"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="flex items-center gap-1.5 text-sm truncate">
-                <span className="font-bold text-cd-text tracking-tight">
-                  {t('nav.dashboard')}
-                </span>
-                <ChevronRight className="h-3.5 w-3.5 text-cd-text-muted shrink-0 hidden sm:inline" />
-                <span className="text-cd-text-muted font-medium truncate hidden sm:inline">
-                  {currentSectionLabel}
-                </span>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPortalOpen((v) => !v)
+                    setUserMenuOpen(false)
+                  }}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cd-surface border border-[#E3E6D8] dark:border-cd-border text-xs sm:text-sm font-semibold text-cd-text shadow-[0_2px_8px_rgba(20,61,43,0.04)] hover:bg-[#F1F4EA] dark:hover:bg-cd-elevated transition"
+                >
+                  <UserIcon className="h-3.5 w-3.5 text-cd-primary-sage" />
+                  <span>Citizen Portal</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-cd-text-muted" />
+                </button>
+
+                {portalOpen && (
+                  <div className="absolute left-0 mt-2 w-48 rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border shadow-lg py-1.5 z-30">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setPortalOpen(false)}
+                      className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      to="/complaints"
+                      onClick={() => setPortalOpen(false)}
+                      className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
+                    >
+                      My Complaints
+                    </Link>
+                    <Link
+                      to="/complaints/new"
+                      onClick={() => setPortalOpen(false)}
+                      className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
+                    >
+                      File New Complaint
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            {/* Right: Theme Toggle + User Avatar & Name */}
+            <div className="flex items-center gap-3 shrink-0 relative">
               <ThemeToggleCompact />
 
-              {user?.email && (
-                <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cd-surface text-xs font-semibold text-cd-text shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-cd-lime ring-2 ring-cd-sidebar/20 dark:ring-cd-lime/25" />
-                  <span className="max-w-[180px] truncate">{user.email}</span>
-                </div>
-              )}
+              <div className="hidden sm:block h-5 w-px bg-cd-border" />
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cd-soft-sage text-cd-sidebar dark:bg-cd-elevated dark:text-cd-lime text-xs font-bold">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                <span>{user ? roleLabel[user.role] || user.role : 'Citizen'}</span>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserMenuOpen((v) => !v)
+                    setPortalOpen(false)
+                  }}
+                  className="inline-flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-cd-surface/80 transition"
+                >
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#143D2B] dark:bg-[#23573E] text-white text-xs font-bold shadow-sm">
+                    {initials}
+                  </span>
+                  <span className="hidden sm:inline text-sm font-semibold text-cd-text max-w-[180px] truncate">
+                    {displayName}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-cd-text-muted hidden sm:inline" />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border shadow-lg py-1.5 z-30">
+                    {user?.email && (
+                      <div className="px-4 py-2 border-b border-cd-border text-xs text-cd-text-muted truncate">
+                        {user.email}
+                      </div>
+                    )}
+                    <Link
+                      to="/profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
+                    >
+                      Profile
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
+                    >
+                      Settings
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-cd-bg-secondary"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

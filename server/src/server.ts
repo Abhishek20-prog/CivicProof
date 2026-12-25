@@ -2,6 +2,7 @@ import { createApp } from './app'
 import { connectDatabase, disconnectDatabase } from './config/database'
 import { env } from './config/environment'
 import { initializeFirebase } from './config/firebase'
+import { connectRedis, disconnectRedis } from './config/redis'
 
 const app = createApp()
 
@@ -11,6 +12,7 @@ const startServer = async (): Promise<void> => {
   try {
     initializeFirebase()
     await connectDatabase()
+    await connectRedis()
     server = app.listen(env.port, () => {
       // eslint-disable-next-line no-console
       console.log(`Server running on port ${env.port} in ${env.nodeEnv} mode`)
@@ -34,6 +36,7 @@ const gracefulShutdown = async (signal: string): Promise<void> => {
   }
 
   await disconnectDatabase()
+  await disconnectRedis()
   process.exit(0)
 }
 

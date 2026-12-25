@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShieldCheck, Search, Plus, Trash2 } from 'lucide-react'
+import { ShieldCheck, Search, Plus, Trash2, Building, CheckCircle2, ShieldAlert, Building2 } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -65,26 +65,91 @@ export const AuthorityList: React.FC = () => {
   }
 
   const authorities = authData?.authorities ?? []
+  const totalAuth = authData?.total ?? authorities.length
+  const activeAuth = authorities.filter((a) => a.isActive).length
+  const inactiveAuth = authorities.filter((a) => !a.isActive).length
+  const deptLinks = authorities.reduce((acc, a) => acc + (a.departments?.length ?? 0), 0)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-cd-text sm:text-3xl">Authority Assignments</h1>
-          <p className="mt-1 text-sm text-cd-text-muted">
-            Manage which users have authority over which departments.
-          </p>
-        </div>
-        <Link
-          to="/authority/new"
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-cd-surface px-4 py-2 text-sm font-semibold text-cd-text shadow-sm hover:bg-cd-bg-secondary transition-colors"
+    <div className="space-y-6 py-4">
+      {/* Dashboard-Aligned Hero Header */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#F6F5EC] via-[#F7EFE0] to-[#F3D8BE] dark:from-[#141C17] dark:via-[#1D2A21] dark:to-[#28362B] px-5 sm:px-8 pt-7 pb-8 min-h-[190px] flex items-center">
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute right-0 top-2 bottom-0 w-[40%] pointer-events-none select-none overflow-hidden"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Add Authority
-        </Link>
+          <img
+            src="/images/hero-india-gate.png"
+            alt=""
+            className="w-full h-full object-contain object-bottom opacity-90 dark:opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F5EC] via-[#F6F5EC]/40 to-transparent dark:from-[#141C17] dark:via-[#141C17]/60" />
+          <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F6F5EC] dark:from-[#141C17] to-transparent" />
+        </div>
+
+        <div className="relative z-10 w-full flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2.5 max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#E8EEDF] dark:bg-[#233228] px-3 py-1 text-xs font-bold text-[#143D2B] dark:text-[#B9D780]">
+              <Building className="h-3.5 w-3.5" />
+              Authority Governance
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
+              Authority Assignments
+            </h1>
+            <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
+              Manage which users have authority over which civic departments.
+            </p>
+          </div>
+          <div className="shrink-0 relative z-20">
+            <Link to="/authority/new" className="cp-btn-primary">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add Authority
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Four Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="cp-card p-4 sm:p-5 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5">
+          <div className="w-11 h-11 rounded-full bg-[#143D2B] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Building className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{totalAuth}</div>
+            <div className="text-xs font-semibold text-cd-text-muted">Total Authorities</div>
+          </div>
+        </div>
+        <div className="cp-card p-4 sm:p-5 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5">
+          <div className="w-11 h-11 rounded-full bg-[#1E5E3E] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{activeAuth}</div>
+            <div className="text-xs font-semibold text-cd-text-muted">Active</div>
+          </div>
+        </div>
+        <div className="cp-card p-4 sm:p-5 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5">
+          <div className="w-11 h-11 rounded-full bg-[#D25A34] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <ShieldAlert className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{inactiveAuth}</div>
+            <div className="text-xs font-semibold text-cd-text-muted">Inactive</div>
+          </div>
+        </div>
+        <div className="cp-card p-4 sm:p-5 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5">
+          <div className="w-11 h-11 rounded-full bg-[#E5A93C] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{deptLinks}</div>
+            <div className="text-xs font-semibold text-cd-text-muted">Department Links</div>
+          </div>
+        </div>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-border bg-cd-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr,1fr,auto]">
+      <div className="cp-card p-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[2fr,1fr,auto]">
         <FormField label="Search by User ID" htmlFor="auth-search">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cd-text-muted pointer-events-none" aria-hidden="true" />

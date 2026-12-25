@@ -12,7 +12,7 @@ interface EnvironmentConfig {
   cloudinaryCloudName: string
   cloudinaryApiKey: string
   cloudinaryApiSecret: string
-  redisUrl: string
+  redisUrl: string | null
   apiBaseUrl: string
   jwtSecret: string
 }
@@ -34,7 +34,7 @@ export const env: EnvironmentConfig = {
   cloudinaryCloudName: required('CLOUDINARY_CLOUD_NAME', process.env.CLOUDINARY_CLOUD_NAME),
   cloudinaryApiKey: required('CLOUDINARY_API_KEY', process.env.CLOUDINARY_API_KEY),
   cloudinaryApiSecret: required('CLOUDINARY_API_SECRET', process.env.CLOUDINARY_API_SECRET),
-  redisUrl: required('REDIS_URL', process.env.REDIS_URL),
+  redisUrl: process.env.REDIS_URL || null,
   apiBaseUrl: required('API_BASE_URL', process.env.API_BASE_URL),
   jwtSecret: required('JWT_SECRET', process.env.JWT_SECRET),
 }

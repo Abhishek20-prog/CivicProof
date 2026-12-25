@@ -143,37 +143,36 @@ export const ComplaintList: React.FC = () => {
 
   return (
     <div className="space-y-6 cp-fade-in-up">
-      {/* Main Dashboard Introduction */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-cd-bg-secondary via-cd-bg to-cd-soft-sage/80 dark:from-cd-bg-secondary dark:via-cd-bg dark:to-cd-surface p-6 sm:p-8 overflow-hidden shadow-sm">
-        {/* Decorative Civic Skyline SVG */}
+      {/* Dashboard-Aligned Hero Header */}
+      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#F6F5EC] via-[#F7EFE0] to-[#F3D8BE] dark:from-[#141C17] dark:via-[#1D2A21] dark:to-[#28362B] px-5 sm:px-8 pt-7 pb-8 min-h-[195px] flex items-center">
+        {/* India Gate right-side visual (hidden on small screens) */}
         <div
           aria-hidden="true"
-          className="hidden md:block absolute right-6 bottom-0 w-96 h-32 pointer-events-none select-none opacity-25 dark:opacity-15 text-cd-sage"
+          className="hidden md:block absolute right-0 top-2 bottom-0 w-[40%] pointer-events-none select-none overflow-hidden"
         >
-          <svg viewBox="0 0 420 140" fill="none" className="w-full h-full" preserveAspectRatio="xMaxYMax meet">
-            <path
-              d="M20 140V108H48V88H62V68H70V88H84V108H110V56L132 36L154 56V108H176V74H208V108H232V42H242V22H252V42H262V108H290V76H322V108H346V62L364 48L382 62V108H410V140H20Z"
-              fill="currentColor"
-            />
-            <path d="M0 140C100 120 260 116 420 140H0Z" fill="currentColor" fillOpacity="0.45" />
-          </svg>
+          <img
+            src="/images/hero-india-gate.png"
+            alt=""
+            className="w-full h-full object-contain object-bottom opacity-90 dark:opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F5EC] via-[#F6F5EC]/40 to-transparent dark:from-[#141C17] dark:via-[#141C17]/60" />
+          <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F6F5EC] dark:from-[#141C17] to-transparent" />
         </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-              My Civic Dashboard
+        <div className="relative z-10 w-full flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2.5 max-w-xl">
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
+              Your Civic Dashboard
             </h1>
-            <p className="text-sm sm:text-base text-cd-text-muted leading-relaxed">
+            <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
               Track the issues you&apos;ve reported and follow every step towards resolution.
             </p>
-            <div className="h-1 w-14 rounded-full bg-cd-lime pt-0.5" />
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 relative z-20">
             <Link
               to="/complaints/new"
-              className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cd-lime hover:bg-cd-lime/90 active:scale-[0.98] text-[#203C2B] dark:text-[#171F19] font-bold text-sm sm:text-base shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-sage focus-visible:ring-offset-2 focus-visible:ring-offset-cd-bg"
+              className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] active:scale-[0.98] text-white dark:text-[#141C17] font-bold text-sm sm:text-base shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime"
             >
               <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
               <span>Submit Complaint</span>
@@ -182,68 +181,81 @@ export const ComplaintList: React.FC = () => {
         </div>
       </section>
 
-      {/* Secondary Color-Blocked Workspace: Summary + Search & Filters */}
-      <section className="rounded-3xl bg-cd-bg-secondary p-4 sm:p-6 space-y-5">
-        {/* Compact Real-Data Summary Strip (varied visual treatments) */}
-        {!isLoading && !error && data && (
-          <div
-            aria-label="Complaint summary"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"
-          >
-            <div className="rounded-2xl bg-cd-deep-green text-[#F5F3E9] p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-semibold text-[#DCE8D8]">
+      {/* Four Dashboard-Style Stat Cards */}
+      {!isLoading && !error && data && (
+        <div
+          aria-label="Complaint summary"
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+        >
+          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-[#143D2B] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
+                {summaryCounts.total}
+              </div>
+              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
                 Total Complaints
-              </span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-extrabold">{summaryCounts.total}</span>
-                <FileText className="h-4 w-4 text-cd-lime" />
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-cd-soft-sage p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-semibold text-cd-text-muted">
-                In Progress
-              </span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-extrabold text-cd-text">
-                  {summaryCounts.inProgress}
-                </span>
-                <span className="h-2.5 w-2.5 rounded-full bg-cd-orange" />
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-cd-beige p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-semibold text-cd-text-muted">
-                Awaiting Verification
-              </span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-extrabold text-cd-text">
-                  {summaryCounts.awaitingVerification}
-                </span>
-                <Clock className="h-4 w-4 text-cd-sage" />
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-cd-surface p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-              <span className="text-xs font-semibold text-cd-text-muted">
-                Resolved
-              </span>
-              <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-extrabold text-cd-text">
-                  {summaryCounts.resolved}
-                </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-cd-lime text-[#203C2B] dark:text-[#171F19] text-[11px] font-bold">
-                  Verified
-                </span>
               </div>
             </div>
           </div>
-        )}
 
+          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-[#E5A93C] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Clock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
+                {summaryCounts.inProgress}
+              </div>
+              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
+                In Progress
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-[#D25A34] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
+                {summaryCounts.awaitingVerification}
+              </div>
+              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
+                Awaiting Verification
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-full bg-[#1E5E3E] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
+                  {summaryCounts.resolved}
+                </div>
+                <div className="text-xs font-semibold text-cd-text-muted leading-snug">
+                  Resolved
+                </div>
+              </div>
+            </div>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#DCEFD6] text-[#1D5E3A] dark:bg-[#1E3B2B] dark:text-[#8EE0A8] text-[11px] font-bold">
+              Verified
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Filters & Results Workspace */}
+      <section className="space-y-5">
         {/* Custom-Styled Filters Bar */}
         <div
           aria-label="Complaint filters"
-          className="bg-cd-surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-3"
+          className="bg-cd-surface border border-[#E3E6D8] dark:border-cd-border rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {/* Search */}
@@ -478,7 +490,7 @@ export const ComplaintList: React.FC = () => {
               </button>
               <Link
                 to="/complaints/new"
-                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-cd-deep-green hover:bg-cd-sidebar text-[#F5F3E9] dark:bg-cd-lime dark:text-[#171F19] dark:hover:bg-cd-lime/90 font-bold text-sm shadow-sm transition"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] text-white dark:bg-[#8DBB3F] dark:text-[#141C17] dark:hover:bg-[#9CC94D] font-bold text-sm shadow-sm transition"
               >
                 <span>Submit complaint</span>
                 <ArrowRight className="h-4 w-4" />

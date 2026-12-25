@@ -12,7 +12,7 @@ interface PublicLayoutProps {
 const getDashboardPath = (role?: UserRole): string => {
   if (role === 'AUTHORITY' || role === 'HIGHER_AUTHORITY') return '/authority'
   if (role === 'SUPERVISOR' || role === 'FIELD_WORKER') return '/work-orders'
-  return '/complaints'
+  return '/dashboard'
 }
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {

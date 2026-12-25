@@ -20,7 +20,7 @@ const ROLE_OPTIONS: {
     value: 'CITIZEN',
     label: 'Citizen',
     description: 'Submit complaints, upload evidence, and track resolution.',
-    dashboardPath: '/complaints',
+    dashboardPath: '/dashboard',
     icon: User,
   },
   {
@@ -129,7 +129,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       } else if (user.role === 'SUPERVISOR' || user.role === 'FIELD_WORKER') {
         navigate('/work-orders')
       } else {
-        navigate('/complaints')
+        navigate('/dashboard')
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to register')

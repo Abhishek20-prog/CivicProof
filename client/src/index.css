@@ -46,8 +46,8 @@
     --cp-popover-foreground: 40, 55, 44;
     --cp-muted: 238, 240, 229; /* #EEF0E5 */
     --cp-muted-foreground: 105, 117, 104; /* #697568 */
-    --cp-border: 224, 228, 216; /* #E0E4D8 */
-    --cp-input: 224, 228, 216;
+    --cp-border: 227, 230, 216; /* #E3E6D8 */
+    --cp-input: 227, 230, 216;
     --cp-ring: 132, 155, 120; /* #849B78 */
 
     --cp-sage-surface: 220, 230, 211; /* #DCE6D3 */
@@ -77,22 +77,22 @@
     --cp-on-orange: 23, 29, 25; /* #171D19 */
 
     /* Citizen Dashboard semantic tokens (light) */
-    --cd-bg: 245, 245, 235; /* #F5F5EB page background */
-    --cd-bg-secondary: 238, 240, 229; /* #EEF0E5 secondary section background */
-    --cd-deep-green: 82, 107, 78; /* #526B4E deep olive */
-    --cd-sidebar: 32, 60, 43; /* #203C2B navigation green */
-    --cd-sidebar-hover: 41, 74, 53; /* #294A35 */
+    --cd-bg: 246, 245, 236; /* #F6F5EC warm cream background */
+    --cd-bg-secondary: 238, 241, 230; /* #EEF1E6 soft sage surface */
+    --cd-deep-green: 20, 61, 43; /* #143D2B primary dark green */
+    --cd-sidebar: 246, 245, 236; /* #F6F5EC warm cream sidebar */
+    --cd-sidebar-hover: 233, 237, 222; /* #E9EDDE soft sage active/hover */
     --cd-surface: 255, 255, 255; /* #FFFFFF white elevated surface */
-    --cd-elevated: 220, 230, 211; /* #DCE6D3 pale green surface */
-    --cd-soft-sage: 220, 230, 211; /* #DCE6D3 pale green surface */
-    --cd-primary-sage: 132, 155, 120; /* #849B78 */
+    --cd-elevated: 233, 238, 223; /* #E9EEDF pale sage surface */
+    --cd-soft-sage: 229, 234, 217; /* #E5EAD9 soft sage pill */
+    --cd-primary-sage: 120, 148, 110; /* #78946E */
     --cd-secondary-sage: 175, 201, 178; /* #AFC9B2 */
-    --cd-lime: 196, 220, 131; /* #C4DC83 */
-    --cd-beige: 233, 222, 200; /* #E9DEC8 */
+    --cd-lime: 141, 187, 63; /* #8DBB3F leaf green accent */
+    --cd-beige: 238, 231, 216; /* #EEE7D8 warm cream/sand */
     --cd-orange: 233, 149, 96; /* #E99560 */
-    --cd-text: 40, 55, 44; /* #28372C */
-    --cd-text-muted: 105, 117, 104; /* #697568 */
-    --cd-border: 224, 228, 216; /* #E0E4D8 */
+    --cd-text: 20, 61, 43; /* #143D2B */
+    --cd-text-muted: 96, 111, 98; /* #606F62 */
+    --cd-border: 227, 230, 216; /* #E3E6D8 light sage border */
 
     /* Olive scale tokens (light) */
     --cp-olive-50: 245, 245, 235;
@@ -192,22 +192,22 @@
     --cp-on-orange: 23, 29, 25; /* #171D19 */
 
     /* Citizen Dashboard semantic tokens (dark) */
-    --cd-bg: 23, 29, 25; /* #171D19 page background */
-    --cd-bg-secondary: 32, 42, 35; /* #202A23 secondary background */
-    --cd-deep-green: 113, 138, 104; /* #718A68 */
-    --cd-sidebar: 23, 29, 25; /* #171D19 navigation background */
-    --cd-sidebar-hover: 32, 42, 35; /* #202A23 */
-    --cd-surface: 38, 53, 44; /* #26352C primary surface */
-    --cd-elevated: 45, 59, 49; /* #2D3B31 elevated surface */
-    --cd-soft-sage: 45, 59, 49; /* #2D3B31 */
+    --cd-bg: 20, 28, 23; /* #141C17 page background */
+    --cd-bg-secondary: 28, 40, 32; /* #1C2820 secondary background */
+    --cd-deep-green: 20, 61, 43; /* #143D2B dark green card/button */
+    --cd-sidebar: 18, 26, 21; /* #121A15 navigation background */
+    --cd-sidebar-hover: 34, 49, 39; /* #223127 */
+    --cd-surface: 31, 44, 36; /* #1F2C24 primary surface */
+    --cd-elevated: 40, 56, 46; /* #28382E elevated surface */
+    --cd-soft-sage: 39, 54, 44; /* #27362C */
     --cd-primary-sage: 145, 169, 133; /* #91A985 */
     --cd-secondary-sage: 113, 138, 104; /* #718A68 */
-    --cd-lime: 185, 215, 128; /* #B9D780 */
-    --cd-beige: 106, 89, 66; /* #6A5942 */
+    --cd-lime: 141, 187, 63; /* #8DBB3F */
+    --cd-beige: 54, 47, 36; /* #362F24 */
     --cd-orange: 230, 154, 104; /* #E69A68 */
     --cd-text: 237, 241, 232; /* #EDF1E8 */
     --cd-text-muted: 177, 189, 174; /* #B1BDAE */
-    --cd-border: 57, 71, 59; /* #39473B */
+    --cd-border: 52, 68, 56; /* #344438 */
 
     /* Olive scale tokens (dark) */
     --cp-olive-50: 23, 29, 25;
@@ -259,6 +259,47 @@
   input[type="search"]::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;
+  }
+}
+
+@layer components {
+  .cp-card {
+    @apply rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border shadow-[0_2px_10px_rgba(20,61,43,0.04)] transition-all;
+  }
+
+  .cp-input,
+  .cp-select,
+  .cp-textarea {
+    @apply w-full rounded-xl bg-cd-bg-secondary dark:bg-cd-elevated text-cd-text placeholder:text-cd-text-muted text-sm font-medium border border-[#E3E6D8] dark:border-cd-border focus:outline-none focus:ring-2 focus:ring-cd-lime transition;
+  }
+
+  .cp-input,
+  .cp-select {
+    @apply h-11 px-3.5;
+  }
+
+  .cp-textarea {
+    @apply p-3.5;
+  }
+
+  .cp-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] text-white dark:text-[#141C17] text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime disabled:opacity-50;
+  }
+
+  .cp-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F6F5EC] dark:bg-cd-elevated hover:bg-[#E8EEDF] dark:hover:bg-cd-soft-sage border border-[#E3E6D8] dark:border-cd-border text-cd-text text-sm font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime disabled:opacity-50;
+  }
+
+  .cp-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#8DBB3F] hover:bg-[#7FA936] text-[#143D2B] text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime disabled:opacity-50;
+  }
+
+  .cp-btn-warning {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E99560] hover:bg-[#DF864E] text-[#141C17] text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-orange disabled:opacity-50;
+  }
+
+  .cp-btn-destructive {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50;
   }
 }
 

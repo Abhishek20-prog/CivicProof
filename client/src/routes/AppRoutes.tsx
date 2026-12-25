@@ -22,6 +22,10 @@ import { WorkOrderList } from '../features/work-orders/WorkOrderList'
 import { WorkOrderForm } from '../features/work-orders/WorkOrderForm'
 import { EvidenceList } from '../features/evidence/EvidenceList'
 import { EvidenceForm } from '../features/evidence/EvidenceForm'
+import { CitizenDashboardPage } from '../features/dashboard/CitizenDashboardPage'
+import { NotificationsPage } from '../features/dashboard/NotificationsPage'
+import { ProfilePage } from '../features/dashboard/ProfilePage'
+import { SettingsPage } from '../features/dashboard/SettingsPage'
 
 import { LandingPage } from '../pages/LandingPage'
 
@@ -53,6 +57,10 @@ const router = createBrowserRouter([
         element: <CitizenLayout />,
         children: [
           {
+            path: 'dashboard',
+            element: <CitizenDashboardPage />,
+          },
+          {
             path: 'complaints',
             element: <ComplaintList />,
           },
@@ -75,6 +83,18 @@ const router = createBrowserRouter([
           {
             path: 'evidence/:id',
             element: <EvidenceForm />,
+          },
+          {
+            path: 'notifications',
+            element: <NotificationsPage />,
+          },
+          {
+            path: 'profile',
+            element: <ProfilePage />,
+          },
+          {
+            path: 'settings',
+            element: <SettingsPage />,
           },
         ],
       },

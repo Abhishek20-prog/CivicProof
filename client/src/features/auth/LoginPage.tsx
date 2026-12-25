@@ -90,7 +90,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, isModal })
       } else if (role === 'FIELD_WORKER' || role === 'SUPERVISOR') {
         navigate('/work-orders')
       } else {
-        navigate('/complaints')
+        navigate('/dashboard')
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to sign in')
