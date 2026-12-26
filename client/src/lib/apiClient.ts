@@ -1,6 +1,12 @@
 import { useAuthStore } from '../stores/auth'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').trim()
+export const API_BASE = RAW_API_BASE.replace(/\/+$/, '')
+
+export const buildApiUrl = (path: string): string => {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  return `${API_BASE}${normalizedPath}`
+}
 
 const handleResponse = async <T>(res: Response): Promise<T> => {
   if (!res.ok) {
@@ -15,14 +21,14 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 
 export const apiClient = {
   get: async <T>(path: string): Promise<T> => {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(buildApiUrl(path), {
       headers: useAuthStore.getState().getAuthHeader(),
     })
     return handleResponse<T>(res)
   },
 
   post: async <T>(path: string, body?: unknown): Promise<T> => {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(buildApiUrl(path), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -34,7 +40,7 @@ export const apiClient = {
   },
 
   put: async <T>(path: string, body?: unknown): Promise<T> => {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(buildApiUrl(path), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -46,7 +52,7 @@ export const apiClient = {
   },
 
   delete: async (path: string): Promise<void> => {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(buildApiUrl(path), {
       method: 'DELETE',
       headers: useAuthStore.getState().getAuthHeader(),
     })

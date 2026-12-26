@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, ShieldCheck, CheckCircle2, Lock } from 'lucide-react'
 import { useAuthStore } from '../../stores/auth'
 import { getFirebaseAuth, isFirebaseConfigured } from '../../lib/firebase'
+import { buildApiUrl } from '../../lib/apiClient'
 import { BrandLogo } from '../../components'
 
 interface LoginPageProps {
@@ -44,7 +45,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, isModal })
       )
       const idToken = await userCredential.user.getIdToken()
 
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(buildApiUrl('/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),

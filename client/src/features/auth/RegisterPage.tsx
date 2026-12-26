@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, User, Shield, ClipboardCheck, CheckCircle2 } from 'lucide-react'
 import { useAuthStore } from '../../stores/auth'
 import { getFirebaseAuth, isFirebaseConfigured } from '../../lib/firebase'
+import { buildApiUrl } from '../../lib/apiClient'
 import { BrandLogo } from '../../components'
 
 export type RegistrationRole = 'CITIZEN' | 'AUTHORITY' | 'SUPERVISOR'
@@ -86,7 +87,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       )
       const idToken = await userCredential.user.getIdToken()
 
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(buildApiUrl('/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken, role }),

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { complaintsApi } from './api'
 import { useAuthStore } from '../../stores/auth'
+import { buildApiUrl } from '../../lib/apiClient'
 
 describe('complaintsApi', () => {
   beforeEach(() => {
@@ -38,7 +39,7 @@ describe('complaintsApi', () => {
 
     expect(created.id).toBe('c1')
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/complaints',
+      buildApiUrl('/complaints'),
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({

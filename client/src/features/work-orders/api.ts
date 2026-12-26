@@ -7,7 +7,7 @@ import type {
   UpdateWorkOrderInput,
 } from './types'
 
-const API_BASE = '/api'
+import { API_BASE } from '../../lib/apiClient'
 
 const handleResponse = async <T>(res: Response): Promise<T> => {
   if (!res.ok) {
