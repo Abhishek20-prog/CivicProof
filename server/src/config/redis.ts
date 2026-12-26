@@ -57,4 +57,17 @@ export const getRedis = (): RedisClient => {
   return client
 }
 
+export const isRedisConnected = (): boolean => {
+  return Boolean(client && client.status === 'ready')
+}
+
+export const createBullMQConnection = (): RedisClient | null => {
+  if (!env.redisUrl || !isRedisConnected()) {
+    return null
+  }
+  return new Redis(env.redisUrl, {
+    maxRetriesPerRequest: null,
+  })
+}
+
 export { Redis }

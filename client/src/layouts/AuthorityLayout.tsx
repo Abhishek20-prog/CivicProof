@@ -68,7 +68,6 @@ export const AuthorityLayout: React.FC = () => {
   const displayName = getUserDisplayName(user?.email, user?.profile?.displayName)
   const initials = getInitials(displayName)
   const portalTitle = user ? `${roleLabel[user.role] || user.role} Portal` : 'Authority Portal'
-  const isAuthority = user?.role === 'AUTHORITY' || user?.role === 'HIGHER_AUTHORITY'
 
   return (
     <div className="min-h-screen bg-cd-bg text-cd-text md:flex transition-colors duration-200">

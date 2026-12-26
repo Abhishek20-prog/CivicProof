@@ -105,4 +105,73 @@ export const evidenceApi = {
     })
     await handleResponse<{ message: string }>(res)
   },
+
+  // POST /api/evidence/upload-signature — authenticated
+  getUploadSignature: async (): Promise<{
+    signature: string
+    timestamp: number
+    cloudName: string
+    apiKey: string
+    folder: string
+  }> => {
+    const res = await fetch(`${API_BASE}/evidence/upload-signature`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    })
+    const data = await handleResponse<{
+      data: {
+        signature: string
+        timestamp: number
+        cloudName: string
+        apiKey: string
+        folder: string
+      }
+    }>(res)
+    return data.data
+  },
+
+  // Upload directly from browser to Cloudinary using a backend-generated signature
+  uploadFileToCloudinary: async (
+    file: File,
+  ): Promise<{
+    publicId: string
+    secureUrl: string
+    originalName: string
+    fileSize: number
+    mimeType: string
+    width?: number
+    height?: number
+  }> => {
+    const sig = await evidenceApi.getUploadSignature()
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('api_key', sig.apiKey)
+    formData.append('timestamp', String(sig.timestamp))
+    formData.append('signature', sig.signature)
+    formData.append('folder', sig.folder)
+
+    const uploadRes = await fetch(
+      `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`,
+      {
+        method: 'POST',
+        body: formData,
+      },
+    )
+
+    if (!uploadRes.ok) {
+      const errBody = await uploadRes.json().catch(() => ({}))
+      throw new Error(errBody?.error?.message || `Cloudinary upload failed (${uploadRes.status})`)
+    }
+
+    const uploaded = await uploadRes.json()
+    return {
+      publicId: uploaded.public_id,
+      secureUrl: uploaded.secure_url,
+      originalName: file.name,
+      fileSize: Number(uploaded.bytes ?? file.size),
+      mimeType: file.type || 'image/jpeg',
+      width: typeof uploaded.width === 'number' ? uploaded.width : undefined,
+      height: typeof uploaded.height === 'number' ? uploaded.height : undefined,
+    }
+  },
 }

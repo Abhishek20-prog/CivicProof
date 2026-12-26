@@ -161,16 +161,39 @@ function Sparkline({
   )
 }
 
+function toSmoothLinePath(pts: { x: number; y: number }[], maxY: number): string {
+  if (pts.length === 0) return ''
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[Math.min(i + 2, pts.length - 1)]
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6
+    const cp1y = Math.min(maxY, Math.max(0, p1.y + (p2.y - p0.y) / 6))
+    const cp2x = p2.x - (p3.x - p1.x) / 6
+    const cp2y = Math.min(maxY, Math.max(0, p2.y - (p3.y - p1.y) / 6))
+
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+  }
+  return d
+}
+
 function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
-  const width = 620
-  const height = 210
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const width = 640
+  const height = 250
   const padLeft = 36
-  const padRight = 18
-  const padTop = 16
-  const padBottom = 28
+  const padRight = 20
+  const padTop = 18
+  const padBottom = 30
 
   const innerW = width - padLeft - padRight
   const innerH = height - padTop - padBottom
+  const baseY = padTop + innerH
 
   const maxVal = Math.max(
     4,
@@ -193,32 +216,33 @@ function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
   const totalPts = getCoords(buckets.map((b) => b.total))
   const resolvedPts = getCoords(buckets.map((b) => b.resolved))
 
-  const toLinePath = (pts: { x: number; y: number }[]) =>
-    pts
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(' ')
+  const totalLine = toSmoothLinePath(totalPts, baseY)
+  const resolvedLine = toSmoothLinePath(resolvedPts, baseY)
 
-  const toAreaPath = (pts: { x: number; y: number }[]) => {
+  const toAreaPath = (linePath: string, pts: { x: number; y: number }[]) => {
     if (pts.length === 0) return ''
-    const baseY = padTop + innerH
-    return `${toLinePath(pts)} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`
+    return `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`
   }
 
+  const hoveredBucket = hoveredIdx !== null ? buckets[hoveredIdx] : null
+  const hoveredPt = hoveredIdx !== null ? totalPts[hoveredIdx] : null
+
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full min-w-[440px] h-52 select-none"
+        className="w-full min-w-[440px] h-[250px] select-none"
         role="img"
         aria-label="Complaints overview over the selected months"
+        onMouseLeave={() => setHoveredIdx(null)}
       >
         <defs>
           <linearGradient id="cpTotalGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#143D2B" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#143D2B" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#143D2B" stopOpacity="0.01" />
           </linearGradient>
           <linearGradient id="cpResolvedGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8DBB3F" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#8DBB3F" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#8DBB3F" stopOpacity="0.02" />
           </linearGradient>
         </defs>
@@ -249,13 +273,26 @@ function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
           )
         })}
 
-        {/* Area fills */}
-        <path d={toAreaPath(totalPts)} fill="url(#cpTotalGrad)" />
-        <path d={toAreaPath(resolvedPts)} fill="url(#cpResolvedGrad)" />
+        {/* Vertical hover guide */}
+        {hoveredPt && (
+          <line
+            x1={hoveredPt.x}
+            y1={padTop}
+            x2={hoveredPt.x}
+            y2={baseY}
+            stroke="#143D2B"
+            strokeOpacity="0.22"
+            strokeDasharray="3 3"
+          />
+        )}
 
-        {/* Lines */}
+        {/* Area fills */}
+        <path d={toAreaPath(totalLine, totalPts)} fill="url(#cpTotalGrad)" />
+        <path d={toAreaPath(resolvedLine, resolvedPts)} fill="url(#cpResolvedGrad)" />
+
+        {/* Smooth Lines */}
         <path
-          d={toLinePath(totalPts)}
+          d={totalLine}
           fill="none"
           stroke="#143D2B"
           className="dark:stroke-[#B9D780]"
@@ -264,7 +301,7 @@ function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
           strokeLinejoin="round"
         />
         <path
-          d={toLinePath(resolvedPts)}
+          d={resolvedLine}
           fill="none"
           stroke="#8DBB3F"
           strokeWidth="2.2"
@@ -272,46 +309,86 @@ function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
           strokeLinejoin="round"
         />
 
-        {/* Points & X labels */}
-        {totalPts.map((pt, idx) => (
-          <g key={buckets[idx].label + idx}>
-            <circle
-              cx={pt.x}
-              cy={pt.y}
-              r="3.8"
-              className="fill-[#143D2B] dark:fill-[#B9D780] stroke-cd-surface"
-              strokeWidth="1.5"
-            />
-            <circle
-              cx={resolvedPts[idx].x}
-              cy={resolvedPts[idx].y}
-              r="3.5"
-              fill="#8DBB3F"
-              className="stroke-cd-surface"
-              strokeWidth="1.5"
-            />
-            <text
-              x={pt.x}
-              y={height - 6}
-              textAnchor="middle"
-              className="fill-cd-text-muted text-[11px] font-medium"
-            >
-              {buckets[idx].label}
-            </text>
-          </g>
-        ))}
+        {/* Points, X labels, and hover hit targets */}
+        {totalPts.map((pt, idx) => {
+          const isHovered = hoveredIdx === idx
+          const colWidth = buckets.length > 1 ? innerW / (buckets.length - 1) : innerW
+          return (
+            <g key={buckets[idx].label + idx}>
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isHovered ? 5.2 : 3.8}
+                className="fill-[#143D2B] dark:fill-[#B9D780] stroke-cd-surface transition-all"
+                strokeWidth="1.5"
+              />
+              <circle
+                cx={resolvedPts[idx].x}
+                cy={resolvedPts[idx].y}
+                r={isHovered ? 4.8 : 3.5}
+                fill="#8DBB3F"
+                className="stroke-cd-surface transition-all"
+                strokeWidth="1.5"
+              />
+              <text
+                x={pt.x}
+                y={height - 8}
+                textAnchor="middle"
+                className={`text-[11px] font-medium ${
+                  isHovered ? 'fill-cd-text font-bold' : 'fill-cd-text-muted'
+                }`}
+              >
+                {buckets[idx].label}
+              </text>
+              <rect
+                x={Math.max(padLeft, pt.x - colWidth / 2)}
+                y={padTop}
+                width={colWidth}
+                height={innerH + padBottom}
+                fill="transparent"
+                className="cursor-pointer"
+                onMouseEnter={() => setHoveredIdx(idx)}
+              />
+            </g>
+          )
+        })}
       </svg>
+
+      {/* Hover Tooltip */}
+      {hoveredBucket && hoveredPt && (
+        <div
+          className="pointer-events-none absolute top-2 z-10 -translate-x-1/2 rounded-xl border border-[#E3E6D8] dark:border-cd-border bg-cd-surface px-3 py-2 text-xs shadow-md"
+          style={{
+            left: `${Math.min(88, Math.max(12, (hoveredPt.x / width) * 100))}%`,
+          }}
+        >
+          <p className="font-bold text-cd-text mb-1">
+            {hoveredBucket.label} {hoveredBucket.year}
+          </p>
+          <div className="flex items-center gap-2 text-cd-text-muted">
+            <span className="w-2 h-2 rounded-full bg-[#143D2B] dark:bg-[#B9D780]" />
+            <span>Total:</span>
+            <span className="font-bold text-cd-text tabular-nums">{hoveredBucket.total}</span>
+          </div>
+          <div className="flex items-center gap-2 text-cd-text-muted">
+            <span className="w-2 h-2 rounded-full bg-[#8DBB3F]" />
+            <span>Resolved:</span>
+            <span className="font-bold text-cd-text tabular-nums">{hoveredBucket.resolved}</span>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
 export const CitizenDashboardPage: React.FC = () => {
   const { user } = useAuthStore()
-  const [monthsRange, setMonthsRange] = useState<6 | 3>(6)
+  const [monthsRange, setMonthsRange] = useState<3 | 6 | 12>(6)
 
   const { data, isLoading, error } = useComplaints({
+    citizenId: user?.id,
     page: 1,
-    limit: 50,
+    limit: 100,
   })
 
   const greetingName = getGreetingName(user?.email, user?.profile?.displayName)
@@ -477,7 +554,7 @@ export const CitizenDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Chart + Recent Complaints */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Complaints Overview Chart */}
+          {/* Complaints Overview Chart (always visible) */}
           <section className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -485,54 +562,44 @@ export const CitizenDashboardPage: React.FC = () => {
                 <h2 className="text-base font-bold text-cd-text">Complaints Overview</h2>
               </div>
 
-              {complaints.length > 0 && (
-                <div className="flex items-center gap-4">
-                  <div className="hidden sm:flex items-center gap-3 text-xs font-semibold text-cd-text-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#143D2B] dark:bg-[#B9D780]" />
-                      Total
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#8DBB3F]" />
-                      Resolved
-                    </span>
-                  </div>
-
-                  <select
-                    aria-label="Chart time range"
-                    value={monthsRange}
-                    onChange={(e) => setMonthsRange(Number(e.target.value) as 6 | 3)}
-                    className="h-8 px-3 rounded-full bg-cd-bg-secondary border border-[#E3E6D8] dark:border-cd-border text-xs font-semibold text-cd-text focus:outline-none focus:ring-2 focus:ring-cd-lime"
-                  >
-                    <option value={6}>Last 6 Months</option>
-                    <option value={3}>Last 3 Months</option>
-                  </select>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 text-xs font-semibold text-cd-text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#143D2B] dark:bg-[#B9D780]" />
+                    Total
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#8DBB3F]" />
+                    Resolved
+                  </span>
                 </div>
-              )}
+
+                <select
+                  aria-label="Chart time range"
+                  value={monthsRange}
+                  onChange={(e) => setMonthsRange(Number(e.target.value) as 3 | 6 | 12)}
+                  className="h-8 px-3 rounded-full bg-cd-bg-secondary border border-[#E3E6D8] dark:border-cd-border text-xs font-semibold text-cd-text focus:outline-none focus:ring-2 focus:ring-cd-lime"
+                >
+                  <option value={3}>Last 3 Months</option>
+                  <option value={6}>Last 6 Months</option>
+                  <option value={12}>Last 12 Months</option>
+                </select>
+              </div>
             </div>
 
             {isLoading ? (
-              <div className="h-52 flex items-center justify-center text-sm text-cd-text-muted">
+              <div className="h-[250px] flex items-center justify-center text-sm text-cd-text-muted">
                 Loading chart data...
               </div>
-            ) : complaints.length === 0 ? (
-              <div className="h-48 rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 flex flex-col items-center justify-center text-center px-4 gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#E8EEDF] dark:bg-cd-elevated flex items-center justify-center text-[#143D2B] dark:text-cd-lime">
-                  <BarChart3 className="w-5 h-5" />
-                </div>
-                <p className="text-sm font-medium text-cd-text-muted max-w-sm">
-                  No complaint data yet. File your first complaint to track monthly progress.
-                </p>
-                <Link
-                  to="/complaints/new"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#143D2B] text-white text-xs font-bold shadow-sm hover:bg-[#1B523A] transition"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>File a New Complaint</span>
-                </Link>
-              </div>
             ) : (
-              <ComplaintsAreaChart buckets={buckets} />
+              <div className="space-y-2">
+                <ComplaintsAreaChart buckets={buckets} />
+                {complaints.length === 0 && (
+                  <p className="text-xs text-cd-text-muted text-center">
+                    No complaint history yet.
+                  </p>
+                )}
+              </div>
             )}
           </section>
 

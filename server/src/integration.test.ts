@@ -533,6 +533,29 @@ describe('Integration — Evidence module', () => {
     complaintId = complaint._id.toString()
   })
 
+  it('should generate a signed Cloudinary upload payload for authenticated users', async () => {
+    const res = await request(app)
+      .post('/api/evidence/upload-signature')
+      .set(authHeaders('citizen-token'))
+
+    expect(res.status).toBe(200)
+    expect(res.body.success).toBe(true)
+    expect(res.body.data).toEqual(
+      expect.objectContaining({
+        signature: expect.any(String),
+        timestamp: expect.any(Number),
+        cloudName: expect.any(String),
+        apiKey: expect.any(String),
+        folder: 'civicproof/evidence',
+      }),
+    )
+  })
+
+  it('should reject upload signature without authentication', async () => {
+    const res = await request(app).post('/api/evidence/upload-signature')
+    expect(res.status).toBe(401)
+  })
+
   it('should upload evidence as a citizen', async () => {
     const res = await request(app)
       .post('/api/evidence')

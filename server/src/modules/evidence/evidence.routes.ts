@@ -12,6 +12,13 @@ router.get('/', evidenceController.getEvidence)
 router.get('/:id', evidenceController.getEvidenceById)
 router.get('/complaint/:complaintId', evidenceController.getEvidenceByComplaint)
 
+// Signed Cloudinary upload parameters (authenticated)
+router.post(
+  '/upload-signature',
+  verifyFirebaseToken,
+  evidenceController.getUploadSignature,
+)
+
 // Citizen upload evidence (authenticated)
 router.post(
   '/',

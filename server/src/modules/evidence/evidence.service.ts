@@ -12,6 +12,9 @@ import {
   PaginatedEvidence,
 } from './evidence.types'
 import { AppError } from '../../middleware/error.middleware'
+import { enqueueEvidenceScreening } from '../../jobs/queues'
+import { cloudinary } from '../../config/cloudinary'
+import { env } from '../../config/environment'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_LIMIT = 20
@@ -45,6 +48,8 @@ export class EvidenceService {
       height: data.height ?? null,
       privacyScreeningStatus: 'PENDING',
     })
+
+    void enqueueEvidenceScreening(String(evidence._id))
 
     return evidence as unknown as IEvidence
   }
@@ -124,7 +129,24 @@ export class EvidenceService {
 
   async deleteEvidence(id: string): Promise<boolean> {
     const result = await EvidenceModel.findByIdAndDelete(id)
-    return !!result
+    if (!result) {
+      return false
+    }
+
+    if (
+      result.cloudinaryPublicId &&
+      env.cloudinaryApiSecret &&
+      env.cloudinaryApiSecret !== 'test-secret' &&
+      !env.cloudinaryApiSecret.includes('*')
+    ) {
+      try {
+        await cloudinary.uploader.destroy(result.cloudinaryPublicId)
+      } catch {
+        // Best-effort remote cleanup; MongoDB record is already removed
+      }
+    }
+
+    return true
   }
 }
 

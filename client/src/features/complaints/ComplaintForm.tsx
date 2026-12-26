@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ImagePlus, Plus, X } from 'lucide-react'
+import { ArrowLeft, ImagePlus, Plus, Upload, X } from 'lucide-react'
 import {
   Button,
   ErrorState,
@@ -10,6 +10,7 @@ import {
   Textarea,
 } from '../../components'
 import { useDepartments, useCategories, useCreateComplaint } from './hooks'
+import { evidenceApi } from '../evidence/api'
 import type { ComplaintSeverity, ComplaintLocation } from './types'
 
 export const ComplaintForm: React.FC = () => {
@@ -27,13 +28,31 @@ export const ComplaintForm: React.FC = () => {
   const [longitude, setLongitude] = useState('')
   const [evidenceUrl, setEvidenceUrl] = useState('')
   const [evidenceUrls, setEvidenceUrls] = useState<string[]>([])
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  const handleAddEvidence = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleAddEvidence = () => {
     if (evidenceUrl.trim()) {
       setEvidenceUrls((prev) => [...prev, evidenceUrl.trim()])
       setEvidenceUrl('')
+    }
+  }
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    if (files.length === 0) return
+    setErrorMsg('')
+    setUploadingPhoto(true)
+    try {
+      for (const file of files) {
+        const uploaded = await evidenceApi.uploadFileToCloudinary(file)
+        setEvidenceUrls((prev) => [...prev, uploaded.secureUrl])
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to upload photo to Cloudinary')
+    } finally {
+      setUploadingPhoto(false)
+      e.target.value = ''
     }
   }
 
@@ -220,26 +239,39 @@ export const ComplaintForm: React.FC = () => {
 
         <div className="mt-5">
           <p className="mb-1.5 text-sm font-medium text-foreground">
-            Evidence Image URLs{' '}
+            Evidence Photos / URLs{' '}
             <span className="font-normal text-muted-foreground">(optional)</span>
           </p>
-          <form onSubmit={handleAddEvidence} className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:text-[#141C17] px-4 py-2.5 text-xs font-bold text-white transition shrink-0">
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              <span>{uploadingPhoto ? 'Uploading...' : 'Upload Photo'}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf"
+                multiple
+                onChange={handlePhotoUpload}
+                disabled={uploadingPhoto}
+                className="sr-only"
+              />
+            </label>
             <Input
               type="url"
               value={evidenceUrl}
               onChange={(e) => setEvidenceUrl(e.target.value)}
-              placeholder="https://example.com/image.jpg"
+              placeholder="Or paste https://example.com/image.jpg"
               aria-label="Evidence image URL"
             />
             <Button
-              type="submit"
+              type="button"
               variant="outline"
+              onClick={handleAddEvidence}
               disabled={!evidenceUrl.trim()}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add URL
             </Button>
-          </form>
+          </div>
 
           {evidenceUrls.length > 0 && (
             <ul className="mt-3 space-y-2">

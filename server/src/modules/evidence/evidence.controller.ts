@@ -8,8 +8,37 @@ import {
   evidenceFiltersSchema,
 } from './evidence.validation'
 import { AppError } from '../../middleware/error.middleware'
+import { cloudinary } from '../../config/cloudinary'
+import { env } from '../../config/environment'
 
 export class EvidenceController {
+  async getUploadSignature(
+    _req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const timestamp = Math.round(Date.now() / 1000)
+      const folder = 'civicproof/evidence'
+      const signature = cloudinary.utils.api_sign_request(
+        { timestamp, folder },
+        env.cloudinaryApiSecret,
+      )
+
+      res.json({
+        success: true,
+        data: {
+          signature,
+          timestamp,
+          cloudName: env.cloudinaryCloudName,
+          apiKey: env.cloudinaryApiKey,
+          folder,
+        },
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
   async uploadEvidence(
     req: AuthenticatedRequest,
     res: Response,

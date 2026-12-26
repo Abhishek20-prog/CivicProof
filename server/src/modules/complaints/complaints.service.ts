@@ -12,6 +12,7 @@ import {
 import { Department } from '../departments/departments.model'
 import { DepartmentCategory } from '../departments/departments.model'
 import { AppError } from '../../middleware/error.middleware'
+import { enqueueComplaintNotification } from '../../jobs/queues'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_LIMIT = 20
@@ -62,6 +63,13 @@ export class ComplaintService {
       status: 'PENDING',
       location: data.location ?? null,
       evidenceUrls: data.evidenceUrls ?? [],
+    })
+
+    void enqueueComplaintNotification({
+      complaintId: String(complaint._id),
+      citizenId,
+      event: 'COMPLAINT_CREATED',
+      status: complaint.status,
     })
 
     return complaint
@@ -157,6 +165,15 @@ export class ComplaintService {
       new: true,
       runValidators: true,
     }).lean()
+
+    if (complaint && data.status) {
+      void enqueueComplaintNotification({
+        complaintId: String(complaint._id),
+        citizenId: String(complaint.citizenId),
+        event: 'COMPLAINT_STATUS_UPDATED',
+        status: complaint.status,
+      })
+    }
 
     return (complaint ?? null) as IComplaint | null
   }

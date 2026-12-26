@@ -249,11 +249,24 @@
     transition: background-color 220ms ease, color 220ms ease;
   }
 
-  /* Forms: readable surfaces, placeholders and focus states in both themes */
+  /* Forms: white, legible surfaces with dark text in both light and dark themes */
+  input,
+  select,
+  textarea {
+    background-color: #ffffff !important;
+    color: #171D19 !important;
+    border-color: rgb(var(--cp-border));
+  }
+
+  select option {
+    background-color: #ffffff !important;
+    color: #171D19 !important;
+  }
+
   input::placeholder,
   textarea::placeholder {
-    color: rgb(var(--cp-muted-foreground));
-    opacity: 1;
+    color: #171D19 !important;
+    opacity: 0.55 !important;
   }
 
   input[type="search"]::-webkit-search-cancel-button {
@@ -353,32 +366,16 @@ select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px rgb(var(--cp-card)) inset !important;
-  -webkit-text-fill-color: rgb(var(--cp-foreground)) !important;
-  caret-color: rgb(var(--cp-foreground));
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #171D19 !important;
+  caret-color: #171D19;
   transition: background-color 5000s ease-in-out 0s;
-}
-
-.dark input:-webkit-autofill,
-.dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus,
-.dark input:-webkit-autofill:active,
-.dark textarea:-webkit-autofill,
-.dark textarea:-webkit-autofill:hover,
-.dark textarea:-webkit-autofill:focus,
-.dark textarea:-webkit-autofill:active,
-.dark select:-webkit-autofill,
-.dark select:-webkit-autofill:hover,
-.dark select:-webkit-autofill:focus,
-.dark select:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px rgb(var(--cp-card)) inset !important;
-  -webkit-text-fill-color: rgb(var(--cp-foreground)) !important;
 }
 
 /* Firefox autofill fix */
 input:-moz-autofill,
 textarea:-moz-autofill,
 select:-moz-autofill {
-  background-color: rgb(var(--cp-card)) !important;
-  color: rgb(var(--cp-foreground)) !important;
+  background-color: #ffffff !important;
+  color: #171D19 !important;
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, FileUp } from 'lucide-react'
+import { ArrowLeft, FileUp, Upload, CheckCircle2 } from 'lucide-react'
 import {
   Button,
   ErrorState,
@@ -9,6 +9,7 @@ import {
   Select,
 } from '../../components'
 import { useUploadEvidence } from './hooks'
+import { evidenceApi } from './api'
 
 const MIME_OPTIONS = [
   'image/jpeg',
@@ -30,7 +31,33 @@ export const EvidenceForm: React.FC = () => {
   const [secureUrl, setSecureUrl] = useState('')
   const [width, setWidth] = useState('')
   const [height, setHeight] = useState('')
+  const [uploadingFile, setUploadingFile] = useState(false)
+  const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setErrorMsg('')
+    setUploadingFile(true)
+    try {
+      const result = await evidenceApi.uploadFileToCloudinary(file)
+      setOriginalName(result.originalName)
+      setFileSize(String(result.fileSize))
+      setMimeType(MIME_OPTIONS.includes(result.mimeType) ? result.mimeType : 'image/jpeg')
+      setCloudinaryPublicId(result.publicId)
+      setSecureUrl(result.secureUrl)
+      setWidth(result.width ? String(result.width) : '')
+      setHeight(result.height ? String(result.height) : '')
+      if (result.mimeType.startsWith('image/')) {
+        setUploadedPreviewUrl(result.secureUrl)
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to upload file to Cloudinary')
+    } finally {
+      setUploadingFile(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -108,8 +135,46 @@ export const EvidenceForm: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-border bg-cd-surface p-5 shadow-sm sm:p-6"
+        className="rounded-3xl border border-[#E3E6D8] dark:border-cd-border bg-cd-surface p-5 shadow-sm sm:p-6 space-y-5"
       >
+        {/* Direct Cloudinary File Picker */}
+        <div className="rounded-2xl border-2 border-dashed border-[#CBD4C0] dark:border-cd-border bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 p-5 text-center space-y-2.5">
+          <div className="mx-auto w-10 h-10 rounded-full bg-[#E8EEDF] dark:bg-cd-elevated flex items-center justify-center text-[#143D2B] dark:text-cd-lime">
+            <Upload className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-cd-text">
+              {uploadingFile ? 'Uploading to Cloudinary...' : 'Upload Photo or Evidence File'}
+            </p>
+            <p className="text-xs text-cd-text-muted">
+              Supports JPG, PNG, WebP, MP4, and PDF. Metadata fields below fill automatically.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:text-[#141C17] px-4 py-2 text-xs font-bold text-white transition">
+            <span>{uploadingFile ? 'Uploading...' : 'Choose File'}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf"
+              onChange={handleFileChange}
+              disabled={uploadingFile}
+              className="sr-only"
+            />
+          </label>
+          {uploadedPreviewUrl && (
+            <div className="pt-2 flex flex-col items-center gap-1.5">
+              <img
+                src={uploadedPreviewUrl}
+                alt="Uploaded evidence preview"
+                className="max-h-36 rounded-xl border border-[#E3E6D8] object-contain"
+              />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5E3E] dark:text-cd-lime">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Uploaded to Cloudinary
+              </span>
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField label="Complaint ID" htmlFor="ef-complaint" required>
             <Input
