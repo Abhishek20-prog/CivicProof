@@ -34,8 +34,4 @@ export const ALL_ROLES: UserRole[] = [
   'PUBLIC_VISITOR',
 ]
 
-export const SELF_REGISTRATION_ALLOWED_ROLES: UserRole[] = [
-  'CITIZEN',
-  'AUTHORITY',
-  'SUPERVISOR',
-]
+export const SELF_REGISTRATION_ALLOWED_ROLES: UserRole[] = ['CITIZEN']

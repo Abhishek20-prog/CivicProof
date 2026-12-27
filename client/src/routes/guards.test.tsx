@@ -42,6 +42,8 @@ const makeUser = (role: User['role']): User => ({
   email: `${role.toLowerCase()}@civicproof.test`,
   role,
   accountStatus: 'ACTIVE',
+  verificationStatus: 'NONE',
+  requestedRole: null,
 })
 
 describe('Frontend route guards, layouts, and i18n pages', () => {

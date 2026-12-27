@@ -6,6 +6,7 @@ import authorityRouter from './authority/authority.routes'
 import assignmentsRouter from './assignments/assignments.routes'
 import workOrdersRouter from './work-orders/work-orders.routes'
 import evidenceRouter from './evidence/evidence.routes'
+import verificationRouter from './verification/verification.routes'
 
 export const moduleRouters = [
   { path: '/auth', router: authRouter },
@@ -16,6 +17,7 @@ export const moduleRouters = [
   { path: '/assignments', router: assignmentsRouter },
   { path: '/work-orders', router: workOrdersRouter },
   { path: '/evidence', router: evidenceRouter },
+  { path: '/verification', router: verificationRouter },
 ]
 
-export { authRouter, usersRouter, departmentsRouter, complaintsRouter, authorityRouter, assignmentsRouter, workOrdersRouter, evidenceRouter }
+export { authRouter, usersRouter, departmentsRouter, complaintsRouter, authorityRouter, assignmentsRouter, workOrdersRouter, evidenceRouter, verificationRouter }

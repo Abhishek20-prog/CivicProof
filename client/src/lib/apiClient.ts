@@ -59,3 +59,129 @@ export const apiClient = {
     await handleResponse<{ message: string }>(res)
   },
 }
+
+export type VerificationDocumentType =
+  | 'PHOTO'
+  | 'EMPLOYEE_ID_CARD'
+  | 'APPOINTMENT_LETTER'
+  | 'ENDORSEMENT_LETTER'
+  | 'OTHER'
+
+export interface VerificationDocumentItem {
+  docType: VerificationDocumentType
+  originalName: string
+  mimeType: string
+  fileSize: number
+  cloudinaryPublicId: string
+  deliveryType: 'authenticated'
+}
+
+export interface VerificationPersonalInfo {
+  fullLegalName: string
+  professionalEmail: string
+  contactNumber: string
+  photoPublicId?: string
+}
+
+export interface VerificationEmploymentInfo {
+  departmentName: string
+  officeName: string
+  designation: string
+  employeeId: string
+  workLocation: string
+  jurisdiction: string
+  reportingAuthorityContact?: string
+}
+
+export interface UpsertApplicationInput {
+  requestedRole: 'SUPERVISOR' | 'AUTHORITY'
+  personalInfo: VerificationPersonalInfo
+  employmentInfo: VerificationEmploymentInfo
+  documents: VerificationDocumentItem[]
+  declarationAccepted: boolean
+  consentAccepted: boolean
+}
+
+export interface VerificationApplication {
+  id: string
+  userId: string
+  requestedRole: 'SUPERVISOR' | 'AUTHORITY'
+  status:
+    | 'DRAFT'
+    | 'SUBMITTED'
+    | 'UNDER_REVIEW'
+    | 'ADDITIONAL_INFO_REQUIRED'
+    | 'APPROVED'
+    | 'REJECTED'
+  personalInfo: VerificationPersonalInfo
+  employmentInfo: VerificationEmploymentInfo
+  documents: VerificationDocumentItem[]
+  declarationAccepted: boolean
+  consentAccepted: boolean
+  reviewNotes?: string | null
+  rejectionReason?: string | null
+  reviewedAt?: string | null
+  reviewedBy?: string | null
+  retentionDeleteAt?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface UploadSignatureResponse {
+  signature: string
+  timestamp: number
+  folder: string
+  apiKey: string
+}
+
+export const verificationApi = {
+  getUploadSignature: async (): Promise<UploadSignatureResponse> => {
+    return apiClient.get<UploadSignatureResponse>('/verification/upload-signature')
+  },
+
+  getMyApplication: async (): Promise<VerificationApplication> => {
+    return apiClient.get<VerificationApplication>('/verification/my-application')
+  },
+
+  upsertApplication: async (data: UpsertApplicationInput): Promise<VerificationApplication> => {
+    return apiClient.post<VerificationApplication>('/verification/draft', data)
+  },
+
+  submitApplication: async (data: UpsertApplicationInput): Promise<VerificationApplication> => {
+    return apiClient.post<VerificationApplication>('/verification/submit', data)
+  },
+
+  listApplications: async (): Promise<VerificationApplication[]> => {
+    return apiClient.get<VerificationApplication[]>('/verification/applications')
+  },
+
+  getDocumentUrl: async (applicationId: string): Promise<{ url: string }> => {
+    return apiClient.get<{ url: string }>(`/verification/applications/${applicationId}/document-url`)
+  },
+
+  reviewApplication: async (
+    applicationId: string,
+    status: VerificationApplication['status'],
+    reviewNotes?: string,
+    rejectionReason?: string,
+  ): Promise<VerificationApplication> => {
+    return apiClient.put<VerificationApplication>(`/verification/applications/${applicationId}/review`, {
+      status,
+      reviewNotes,
+      rejectionReason,
+    })
+  },
+
+  listAuditLogs: async (): Promise<Array<{
+    id: string
+    actorId: string
+    actorRole: string
+    action: string
+    targetType: string
+    targetId: string
+    metadata: Record<string, unknown>
+    createdAt: string
+  }>> => {
+    return apiClient.get('/verification/audit-logs')
+  },
+}

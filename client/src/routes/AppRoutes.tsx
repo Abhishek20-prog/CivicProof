@@ -26,6 +26,11 @@ import { CitizenDashboardPage } from '../features/dashboard/CitizenDashboardPage
 import { NotificationsPage } from '../features/dashboard/NotificationsPage'
 import { ProfilePage } from '../features/dashboard/ProfilePage'
 import { SettingsPage } from '../features/dashboard/SettingsPage'
+import { SupervisorDashboardPage } from '../features/dashboard/SupervisorDashboardPage'
+import { AuthorityDashboardPage } from '../features/dashboard/AuthorityDashboardPage'
+import { VerificationForm } from '../features/verification/VerificationForm'
+import { VerificationStatusPage } from '../features/verification/VerificationStatusPage'
+
 
 import { LandingPage } from '../pages/LandingPage'
 
@@ -59,6 +64,22 @@ const router = createBrowserRouter([
           {
             path: 'dashboard',
             element: <CitizenDashboardPage />,
+          },
+          {
+            path: 'verification-status',
+            element: <VerificationStatusPage />,
+          },
+          {
+            path: 'verification/apply',
+            element: <RoleGuard roles={['CITIZEN', 'FIELD_WORKER', 'SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <VerificationForm requestedRole="SUPERVISOR" />
+            </RoleGuard>,
+          },
+          {
+            path: 'verification/apply/authority',
+            element: <RoleGuard roles={['CITIZEN', 'FIELD_WORKER', 'SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <VerificationForm requestedRole="AUTHORITY" />
+            </RoleGuard>,
           },
           {
             path: 'complaints',
@@ -103,6 +124,12 @@ const router = createBrowserRouter([
         element: <WorkerLayout />,
         children: [
           {
+            path: 'supervisor-dashboard',
+            element: <RoleGuard roles={['SUPERVISOR']}>
+              <SupervisorDashboardPage />
+            </RoleGuard>,
+          },
+          {
             path: 'work-orders',
             element: <RoleGuard roles={['FIELD_WORKER', 'SUPERVISOR']}>
               <WorkOrderList />
@@ -144,6 +171,12 @@ const router = createBrowserRouter([
         path: '/',
         element: <AuthorityLayout />,
         children: [
+          {
+            path: 'authority-dashboard',
+            element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>
+              <AuthorityDashboardPage />
+            </RoleGuard>,
+          },
           {
             path: 'authority',
             element: <RoleGuard roles={['AUTHORITY', 'HIGHER_AUTHORITY']}>

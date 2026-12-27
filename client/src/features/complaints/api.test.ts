@@ -20,6 +20,8 @@ describe('complaintsApi', () => {
       email: 'c@test.com',
       role: 'CITIZEN',
       accountStatus: 'ACTIVE',
+      verificationStatus: 'NONE',
+      requestedRole: null,
     })
 
     const fetchMock = vi.fn().mockResolvedValue({

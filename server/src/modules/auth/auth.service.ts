@@ -1,8 +1,5 @@
 import { User, IUserDocument } from '../users/user.model'
-import {
-  SELF_REGISTRATION_ALLOWED_ROLES,
-  UserRole,
-} from '../users/user.types'
+import { UserRole } from '../users/user.types'
 import { FirebaseDecodedUser } from '../auth/auth.types'
 import { admin } from '../../config/firebase'
 import { AppError } from '../../middleware/error.middleware'
@@ -28,11 +25,11 @@ export class AuthService {
 
   async register(
     idToken: string,
-    role: UserRole = 'CITIZEN',
+    profileInput?: { firstName?: string; lastName?: string; mobileNumber?: string },
   ): Promise<IUserDocument> {
-    if (!SELF_REGISTRATION_ALLOWED_ROLES.includes(role)) {
-      throw new AppError('Invalid registration role', 400)
-    }
+    // Public self-registration ALWAYS creates a CITIZEN account.
+    // Privileged roles (SUPERVISOR / AUTHORITY) require separate verification approval.
+    const role: UserRole = 'CITIZEN'
 
     const firebaseUser = await this.verifyFirebaseToken(idToken)
 
@@ -41,14 +38,19 @@ export class AuthService {
       throw new AppError('User already registered', 409)
     }
 
+    const displayName =
+      profileInput?.firstName && profileInput?.lastName
+        ? `${profileInput.firstName.trim()} ${profileInput.lastName.trim()}`
+        : firebaseUser.displayName ?? undefined
+
     const user = await User.create({
       firebaseUid: firebaseUser.uid,
       email: firebaseUser.email ?? '',
       role,
       accountStatus: 'ACTIVE',
       profile: {
-        displayName: firebaseUser.displayName ?? undefined,
-        phoneNumber: firebaseUser.phoneNumber ?? undefined,
+        displayName,
+        phoneNumber: profileInput?.mobileNumber ?? firebaseUser.phoneNumber ?? undefined,
         photoURL: firebaseUser.photoURL ?? undefined,
       },
     })

@@ -104,22 +104,18 @@ describe('CivicProof Client Foundation & Landing Page', () => {
     await unmount()
   })
 
-  it('renders RegisterPage inside PublicLayout at /register with Citizen, Authority, and Supervisor checkboxes', async () => {
+  it('renders RegisterPage inside PublicLayout at /register with citizen-only fields', async () => {
     const { container, unmount } = await renderAtRoute('/register')
     expect(container.textContent).toContain('Register')
     expect(container.textContent).toContain('Join CivicProof to report and track civic issues.')
+    expect(container.textContent).toContain('Civic account')
+    expect(container.textContent).toContain('Register as a citizen to file complaints')
 
-    const checkboxes = Array.from(
+    expect(
       container.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name="role"]'),
-    )
-    expect(checkboxes.map((cb) => cb.value)).toEqual(['CITIZEN', 'AUTHORITY', 'SUPERVISOR'])
-    expect(checkboxes[0].checked).toBe(true)
-
-    await act(async () => {
-      checkboxes[1].click()
-    })
-    expect(checkboxes[1].checked).toBe(true)
-    expect(checkboxes[0].checked).toBe(false)
+    ).toHaveLength(0)
+    expect(container.querySelector('input[type="email"]')).not.toBeNull()
+    expect(container.querySelector('input[type="password"]')).not.toBeNull()
 
     await unmount()
   })

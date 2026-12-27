@@ -20,6 +20,8 @@ export interface User {
   email: string
   role: UserRole
   accountStatus: 'ACTIVE' | 'SUSPENDED' | 'PENDING'
+  verificationStatus: 'NONE' | 'PENDING' | 'UNDER_REVIEW' | 'ADDITIONAL_INFO_REQUIRED' | 'APPROVED' | 'REJECTED'
+  requestedRole: 'SUPERVISOR' | 'AUTHORITY' | null
   profile?: UserProfile
 }
 

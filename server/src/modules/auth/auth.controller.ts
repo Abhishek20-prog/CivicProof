@@ -14,8 +14,8 @@ export class AuthController {
         return
       }
 
-      const { idToken, role } = parsed.data
-      const user = await authService.register(idToken, role)
+      const { idToken, profile } = parsed.data
+      const user = await authService.register(idToken, profile)
 
       res.status(201).json({
         success: true,
@@ -25,6 +25,8 @@ export class AuthController {
           email: user.email,
           role: user.role,
           accountStatus: user.accountStatus,
+          verificationStatus: user.verificationStatus ?? 'NONE',
+          requestedRole: user.requestedRole ?? null,
           profile: user.profile,
         },
       })
@@ -53,6 +55,8 @@ export class AuthController {
           email: user.email,
           role: user.role,
           accountStatus: user.accountStatus,
+          verificationStatus: user.verificationStatus ?? 'NONE',
+          requestedRole: user.requestedRole ?? null,
           profile: user.profile,
         },
       })
@@ -75,6 +79,8 @@ export class AuthController {
           email: req.user.email,
           role: req.user.role,
           accountStatus: req.user.accountStatus,
+          verificationStatus: req.user.verificationStatus ?? 'NONE',
+          requestedRole: req.user.requestedRole ?? null,
           profile: req.user.profile,
         },
       })

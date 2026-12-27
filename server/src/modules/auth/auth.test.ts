@@ -20,23 +20,21 @@ vi.mock('../users/user.model', () => ({
   },
 }))
 
-describe('Auth registration validation & service', () => {
+describe('Auth registration validation & security', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('defaults registerSchema role to CITIZEN and accepts AUTHORITY and SUPERVISOR', () => {
-    const def = registerSchema.parse({ idToken: 'tok-1' })
-    expect(def.role).toBe('CITIZEN')
-
-    expect(registerSchema.parse({ idToken: 'tok-2', role: 'AUTHORITY' }).role).toBe('AUTHORITY')
-    expect(registerSchema.parse({ idToken: 'tok-3', role: 'SUPERVISOR' }).role).toBe('SUPERVISOR')
-
-    const invalid = registerSchema.safeParse({ idToken: 'tok-4', role: 'HIGHER_AUTHORITY' })
-    expect(invalid.success).toBe(false)
+  it('strips any client-supplied role from registerSchema', () => {
+    const parsed = registerSchema.parse({
+      idToken: 'tok-1',
+      role: 'AUTHORITY',
+    } as unknown)
+    expect(parsed).toEqual({ idToken: 'tok-1' })
+    expect((parsed as Record<string, unknown>).role).toBeUndefined()
   })
 
-  it('registers users with CITIZEN, AUTHORITY, or SUPERVISOR role', async () => {
+  it('always registers public accounts as CITIZEN even if a privileged role is passed', async () => {
     verifyIdTokenMock.mockResolvedValue({
       uid: 'fb-uid-1',
       email: 'user@civicproof.test',
@@ -50,14 +48,13 @@ describe('Auth registration validation & service', () => {
 
     const { authService } = await import('./auth.service')
 
-    const authorityUser = await authService.register('tok-auth', 'AUTHORITY')
-    expect(authorityUser.role).toBe('AUTHORITY')
+    const authorityAttempt = await authService.register('tok-auth')
+    expect(authorityAttempt.role).toBe('CITIZEN')
 
-    const supervisorUser = await authService.register('tok-sup', 'SUPERVISOR')
-    expect(supervisorUser.role).toBe('SUPERVISOR')
+    const supervisorAttempt = await authService.register('tok-sup')
+    expect(supervisorAttempt.role).toBe('CITIZEN')
 
-    await expect(
-      authService.register('tok-bad', 'HIGHER_AUTHORITY'),
-    ).rejects.toThrow('Invalid registration role')
+    const higherAttempt = await authService.register('tok-ha')
+    expect(higherAttempt.role).toBe('CITIZEN')
   })
 })

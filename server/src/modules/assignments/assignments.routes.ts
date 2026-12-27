@@ -11,23 +11,23 @@ const router = Router()
 router.get('/', assignmentController.getAssignments)
 router.get('/:id', assignmentController.getAssignmentById)
 
-// Admin-only write routes (HIGHER_AUTHORITY manages assignments)
+// Operational routes (SUPERVISOR, AUTHORITY, HIGHER_AUTHORITY)
 router.post(
   '/',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY'),
   assignmentController.createAssignment,
 )
 router.put(
   '/:id',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('FIELD_WORKER', 'SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY'),
   assignmentController.updateAssignment,
 )
 router.delete(
   '/:id',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('AUTHORITY', 'HIGHER_AUTHORITY'),
   assignmentController.deleteAssignment,
 )
 

@@ -6,7 +6,11 @@ export const loginSchema = z.object({
 
 export const registerSchema = z.object({
   idToken: z.string().min(1, 'ID token is required'),
-  role: z.enum(['CITIZEN', 'AUTHORITY', 'SUPERVISOR']).default('CITIZEN'),
+  profile: z.object({
+    firstName: z.string().trim().min(1, 'First name is required'),
+    lastName: z.string().trim().min(1, 'Last name is required'),
+    mobileNumber: z.string().trim().min(1, 'Mobile number is required'),
+  }).optional(),
 })
 
 export type LoginInput = z.infer<typeof loginSchema>

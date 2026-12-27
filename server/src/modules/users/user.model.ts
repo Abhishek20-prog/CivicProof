@@ -1,7 +1,10 @@
 import mongoose, { Schema, Document } from 'mongoose'
 import { IUser } from './user.types'
 
-export interface IUserDocument extends IUser, Document {}
+export interface IUserDocument extends IUser, Document {
+  verificationStatus?: 'NONE' | 'PENDING' | 'UNDER_REVIEW' | 'ADDITIONAL_INFO_REQUIRED' | 'APPROVED' | 'REJECTED'
+  requestedRole?: 'SUPERVISOR' | 'AUTHORITY' | null
+}
 
 const userSchema = new Schema<IUserDocument>(
   {
@@ -33,6 +36,16 @@ const userSchema = new Schema<IUserDocument>(
       type: String,
       enum: ['ACTIVE', 'SUSPENDED', 'PENDING'],
       default: 'ACTIVE',
+    },
+    verificationStatus: {
+      type: String,
+      enum: ['NONE', 'PENDING', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED', 'APPROVED', 'REJECTED'],
+      default: 'NONE',
+    },
+    requestedRole: {
+      type: String,
+      enum: ['SUPERVISOR', 'AUTHORITY'],
+      default: null,
     },
     profile: {
       displayName: { type: String, trim: true },

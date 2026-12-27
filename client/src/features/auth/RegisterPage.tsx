@@ -2,43 +2,13 @@ import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, User, Shield, ClipboardCheck, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, CheckCircle2 } from 'lucide-react'
 import { useAuthStore } from '../../stores/auth'
 import { getFirebaseAuth, isFirebaseConfigured } from '../../lib/firebase'
 import { buildApiUrl } from '../../lib/apiClient'
 import { BrandLogo } from '../../components'
 
-export type RegistrationRole = 'CITIZEN' | 'AUTHORITY' | 'SUPERVISOR'
-
-const ROLE_OPTIONS: {
-  value: RegistrationRole
-  label: string
-  description: string
-  dashboardPath: string
-  icon: React.ComponentType<{ className?: string }>
-}[] = [
-  {
-    value: 'CITIZEN',
-    label: 'Citizen',
-    description: 'Submit complaints, upload evidence, and track resolution.',
-    dashboardPath: '/dashboard',
-    icon: User,
-  },
-  {
-    value: 'AUTHORITY',
-    label: 'Authority',
-    description: 'Manage departments, review cases, and oversee SLAs.',
-    dashboardPath: '/authority',
-    icon: Shield,
-  },
-  {
-    value: 'SUPERVISOR',
-    label: 'Supervisor',
-    description: 'Coordinate work orders and field team assignments.',
-    dashboardPath: '/work-orders',
-    icon: ClipboardCheck,
-  },
-]
+export type RegistrationRole = 'CITIZEN'
 
 interface RegisterPageProps {
   onRegisterSuccess?: () => void
@@ -53,7 +23,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const { t } = useTranslation()
   const setAuth = useAuthStore((state) => state.setAuth)
 
-  const [role, setRole] = useState<RegistrationRole>('CITIZEN')
+  const [roleIntent, setRoleIntent] = useState<'CITIZEN' | 'SUPERVISOR' | 'AUTHORITY'>('CITIZEN')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [mobileNumber, setMobileNumber] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -90,7 +63,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       const res = await fetch(buildApiUrl('/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken, role }),
+        body: JSON.stringify({
+          idToken,
+          profile: {
+            firstName,
+            lastName,
+            mobileNumber,
+          }
+        }),
       })
 
       if (!res.ok) {
@@ -105,30 +85,30 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         email: string
         role: string
         accountStatus: string
+        verificationStatus?: string
+        requestedRole?: string | null
+        profile?: any
       }
 
       setAuth(idToken, {
         id: user.id,
         firebaseUid: user.firebaseUid,
         email: user.email,
-        role: user.role as
-          | 'CITIZEN'
-          | 'FIELD_WORKER'
-          | 'SUPERVISOR'
-          | 'AUTHORITY'
-          | 'HIGHER_AUTHORITY'
-          | 'PUBLIC_VISITOR',
+        role: user.role as 'CITIZEN',
         accountStatus: user.accountStatus as 'ACTIVE' | 'SUSPENDED' | 'PENDING',
+        verificationStatus: (user.verificationStatus ?? 'NONE') as any,
+        requestedRole: (user.requestedRole ?? null) as any,
+        profile: user.profile,
       })
 
       if (onRegisterSuccess) {
         onRegisterSuccess()
       }
 
-      if (user.role === 'AUTHORITY' || user.role === 'HIGHER_AUTHORITY') {
-        navigate('/authority')
-      } else if (user.role === 'SUPERVISOR' || user.role === 'FIELD_WORKER') {
-        navigate('/work-orders')
+      if (roleIntent === 'SUPERVISOR') {
+        navigate('/verification/apply')
+      } else if (roleIntent === 'AUTHORITY') {
+        navigate('/verification/apply/authority')
       } else {
         navigate('/dashboard')
       }
@@ -148,47 +128,47 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           </div>
         )}
 
-        {/* Role Category Checkboxes */}
-        <div>
-          <label className="block text-sm font-semibold text-foreground/80 mb-2">
-            Account Category
-          </label>
-          <div className="grid grid-cols-1 gap-2.5">
-            {ROLE_OPTIONS.map((option) => {
-              const Icon = option.icon
-              const checked = role === option.value
-              return (
-                <label
-                  key={option.value}
-                  className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                    checked
-                      ? 'border-primary bg-olive-100/80 shadow-sm'
-                      : 'border-border bg-background hover:bg-muted/60'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    name="role"
-                    value={option.value}
-                    checked={checked}
-                    onChange={() => setRole(option.value)}
-                    className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <Icon className="h-4 w-4 text-primary shrink-0" />
-                      <span className="text-sm font-bold text-foreground">
-                        {option.label}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {option.description}
-                    </p>
-                  </div>
-                </label>
-              )
-            })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
+              First Name
+            </label>
+            <input
+              type="text"
+              required
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              placeholder="John"
+            />
           </div>
+          <div>
+            <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
+              Last Name
+            </label>
+            <input
+              type="text"
+              required
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              placeholder="Doe"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
+            Mobile Number
+          </label>
+          <input
+            type="tel"
+            required
+            value={mobileNumber}
+            onChange={(e) => setMobileNumber(e.target.value)}
+            className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+            placeholder="+1 (555) 000-0000"
+          />
         </div>
 
         <div>
@@ -245,6 +225,33 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           />
         </div>
 
+        <div className="p-4 bg-muted/30 border border-border rounded-xl space-y-2">
+          <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
+            Registering as
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            {(['CITIZEN', 'SUPERVISOR', 'AUTHORITY'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRoleIntent(r)}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition border ${
+                  roleIntent === r
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background border-border text-foreground hover:bg-muted'
+                }`}
+              >
+                {r.charAt(0) + r.slice(1).toLowerCase()}
+              </button>
+            ))}
+          </div>
+          {roleIntent !== 'CITIZEN' && (
+            <p className="text-xs text-muted-foreground pt-1">
+              You'll be registered as a citizen first, then redirected to apply for {roleIntent.toLowerCase()} verification.
+            </p>
+          )}
+        </div>
+
         <button
           type="submit"
           disabled={loading}
@@ -273,10 +280,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             <BrandLogo imgClassName="h-11" />
             <div>
               <h2 className="text-xl font-bold text-foreground">
-                Role-tailored workspaces
+                Civic account
               </h2>
               <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                Select your category to unlock the exact dashboard built for your responsibilities.
+                Register as a citizen to file complaints, upload evidence, and track resolution of civic issues.
               </p>
             </div>
             <ul className="space-y-3 text-sm text-foreground/85">
@@ -289,13 +296,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <span>
-                  <strong>Authority:</strong> Oversee departments & escalations
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <span>
-                  <strong>Supervisor:</strong> Dispatch work orders & teams
+                  <strong>Supervisor / Authority:</strong> Register as citizen, then apply for verification
                 </span>
               </li>
             </ul>

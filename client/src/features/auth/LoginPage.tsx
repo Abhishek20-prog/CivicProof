@@ -78,6 +78,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, isModal })
           | 'HIGHER_AUTHORITY'
           | 'PUBLIC_VISITOR',
         accountStatus: user.accountStatus as 'ACTIVE' | 'SUSPENDED' | 'PENDING',
+        verificationStatus: 'NONE',
+        requestedRole: null,
         profile: user.profile,
       })
 

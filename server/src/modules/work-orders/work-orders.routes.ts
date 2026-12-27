@@ -11,23 +11,23 @@ const router = Router()
 router.get('/', workOrderController.getWorkOrders)
 router.get('/:id', workOrderController.getWorkOrderById)
 
-// Admin-only write routes (HIGHER_AUTHORITY manages work orders)
+// Operational routes (SUPERVISOR, AUTHORITY, HIGHER_AUTHORITY)
 router.post(
   '/',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY'),
   workOrderController.createWorkOrder,
 )
 router.put(
   '/:id',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('FIELD_WORKER', 'SUPERVISOR', 'AUTHORITY', 'HIGHER_AUTHORITY'),
   workOrderController.updateWorkOrder,
 )
 router.delete(
   '/:id',
   verifyFirebaseToken,
-  requireRole('HIGHER_AUTHORITY'),
+  requireRole('AUTHORITY', 'HIGHER_AUTHORITY'),
   workOrderController.deleteWorkOrder,
 )
 

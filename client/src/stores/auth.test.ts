@@ -7,6 +7,8 @@ const sampleUser: User = {
   email: 'citizen@civicproof.test',
   role: 'CITIZEN',
   accountStatus: 'ACTIVE',
+  verificationStatus: 'NONE',
+  requestedRole: null,
 }
 
 describe('useAuthStore', () => {
