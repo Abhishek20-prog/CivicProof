@@ -21,6 +21,7 @@ export const common = {
   edit: 'Edit',
   back: 'Back',
   home: 'Home',
+  citizen: 'Citizen',
   search: 'Search',
   filter: 'Filter',
   status: 'Status',
@@ -34,6 +35,7 @@ export const common = {
   forbidden: 'Forbidden: insufficient permissions',
   accountNotActive: 'Account is not active',
   firebaseNotConfigured: 'Firebase is not configured. Set VITE_FIREBASE_* environment variables.',
+  clearFilters: 'Clear filters',
 }
 
 export const nav = {
@@ -46,9 +48,15 @@ export const nav = {
   account: 'Account',
   navigation: 'Navigation',
   dashboard: 'Dashboard',
+  notifications: 'Notifications',
+  profile: 'Profile',
+  settings: 'Settings',
   workerPortal: 'Worker Portal',
   adminNavigation: 'Admin Navigation',
   adminPortal: 'Admin Portal',
+  citizenPortal: 'Citizen Portal',
+  myComplaints: 'My Complaints',
+  fileNewComplaint: 'File New Complaint',
 }
 
 export const complaints = {
@@ -93,6 +101,16 @@ export const evidence = {
   uploadSuccess: 'Evidence uploaded successfully.',
   deleteSuccess: 'Evidence deleted successfully.',
   areYouSure: 'Are you sure you want to delete this evidence?',
+  clean: 'Screened clean',
+  flagged: 'Flagged / Blocked',
+  description: 'Files attached to complaints, shown with their privacy-screening status so the public record stays accurate.',
+  noResultsMatchFilters: 'No evidence matches your filters',
+  noEvidenceUploadedYet: 'No evidence uploaded yet',
+  tryDifferent: 'Try a different complaint ID or privacy screening status.',
+  whenEvidenceUploaded: 'When a citizen or staff member uploads evidence for a complaint, it will appear here with its privacy-screening status.',
+  deleteDialogTitle: 'Delete evidence',
+  deleteDialogDescription: 'This file will be removed from the record. This action cannot be undone.',
+  permanentlyDeleted: 'will be permanently deleted.',
 }
 
 export const workOrders = {
@@ -288,6 +306,72 @@ export const landing = {
   footerCopyright: '© {{year}} CivicProof. All rights reserved.',
 }
 
+export const settings = {
+  preferences: 'Preferences',
+  title: 'Settings',
+  subtitle: 'Customize your CivicProof theme, language, and portal preferences.',
+  themeAppearance: 'Theme Appearance',
+  themeDesc: 'Switch between warm cream light mode and dark forest mode.',
+  displayLanguage: 'Display Language',
+  currentlySetTo: 'Currently set to {{lang}}.',
+  complaintUpdates: 'Complaint Updates',
+  complaintUpdatesDesc: 'View active status updates and authority responses.',
+  open: 'Open',
+  accountRole: 'Account & Role',
+  accountRoleDesc: 'Inspect your verified CivicProof account details.',
+  profile: 'Profile',
+}
+
+export const profile = {
+  title: 'Profile',
+  citizenPortal: 'CivicProof Citizen Portal',
+  accountInfo: 'Account Information',
+  fullName: 'Full Name',
+  emailAddress: 'Email Address',
+  notAvailable: 'Not available',
+  submittedComplaints: 'Submitted Complaints',
+  portalRole: 'Portal Role',
+  accountShortcuts: 'Account Shortcuts',
+  viewMyComplaints: 'View My Complaints',
+  themePreferences: 'Theme & Preferences',
+}
+
+export const dashboard = {
+  welcomeBack: 'Welcome back, {{name}}!',
+  togetherForBetter: 'Together for a cleaner, safer and more accountable Delhi.',
+  yourVoiceMatters: "Your voice matters. Let's build a better city together.",
+  totalComplaints: 'Total Complaints',
+  inProgress: 'In Progress',
+  resolved: 'Resolved',
+  awaitingVerification: 'Awaiting Verification',
+  complaintsOverview: 'Complaints Overview',
+  total: 'Total',
+  last3Months: 'Last 3 Months',
+  last6Months: 'Last 6 Months',
+  last12Months: 'Last 12 Months',
+  loadingChart: 'Loading chart data...',
+  noHistory: 'No complaint history yet.',
+  recentComplaints: 'Recent Complaints',
+  viewAll: 'View All',
+  loadingRecent: 'Loading recent complaints...',
+  couldNotLoad: 'Could not load your recent complaints. Please refresh.',
+  noComplaintsYet: "You haven't filed any complaints yet.",
+  reportIssues: 'Report potholes, broken streetlights, sanitation issues, or water leaks with photo evidence.',
+  fileNewComplaint: 'File a New Complaint',
+  filedOn: 'Filed on {{date}}',
+  recentlyFiled: 'Recently filed',
+  quickActions: 'Quick Actions',
+  trackComplaint: 'Track Your Complaint',
+  viewAllComplaints: 'View All Complaints',
+  uploadEvidence: 'Upload Evidence',
+  transparentCity: 'A more transparent and accountable city — together.',
+  learnMore: 'Learn More',
+  totalFiles: 'Total Files',
+  pageOf: 'Page {{page}} of {{totalPages}} · {{total}} total',
+  previous: 'Previous',
+  next: 'Next',
+}
+
 export default {
   common,
   nav,
@@ -299,4 +383,7 @@ export default {
   departments,
   auth,
   landing,
+  dashboard,
+  settings,
+  profile,
 }

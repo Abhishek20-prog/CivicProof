@@ -46,6 +46,11 @@ export class EvidenceService {
       secureUrl: data.secureUrl,
       width: data.width ?? null,
       height: data.height ?? null,
+      location: data.location ?? null,
+      locationSource: data.locationSource ?? null,
+      locationAccuracy: data.locationAccuracy ?? null,
+      locationAddress: data.locationAddress ?? null,
+      locationCapturedAt: data.locationCapturedAt ? new Date(data.locationCapturedAt) : null,
       privacyScreeningStatus: 'PENDING',
     })
 

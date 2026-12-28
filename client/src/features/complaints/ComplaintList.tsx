@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -87,6 +88,7 @@ const formatLocation = (complaint: Complaint): string | null => {
 }
 
 export const ComplaintList: React.FC = () => {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<ComplaintStatus | undefined>(undefined)
   const [severity, setSeverity] = useState<ComplaintSeverity | undefined>(undefined)
   const [department, setDepartment] = useState<string | undefined>(undefined)
@@ -162,10 +164,10 @@ export const ComplaintList: React.FC = () => {
         <div className="relative z-10 w-full flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2.5 max-w-xl">
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-              Your Civic Dashboard
+              {t('nav.complaints', 'Complaints')}
             </h1>
             <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
-              Track the issues you&apos;ve reported and follow every step towards resolution.
+              {t('dashboard.yourVoiceMatters', 'Track the issues you&apos;ve reported and follow every step towards resolution.')}
             </p>
           </div>
 
@@ -175,7 +177,7 @@ export const ComplaintList: React.FC = () => {
               className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] active:scale-[0.98] text-white dark:text-[#141C17] font-bold text-sm sm:text-base shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime"
             >
               <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-              <span>Submit Complaint</span>
+              <span>{t('dashboard.fileNewComplaint', 'File a New Complaint')}</span>
             </Link>
           </div>
         </div>
@@ -196,7 +198,7 @@ export const ComplaintList: React.FC = () => {
                 {summaryCounts.total}
               </div>
               <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                Total Complaints
+                {t('dashboard.totalComplaints', 'Total Complaints')}
               </div>
             </div>
           </div>
@@ -210,7 +212,7 @@ export const ComplaintList: React.FC = () => {
                 {summaryCounts.inProgress}
               </div>
               <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                In Progress
+                {t('dashboard.inProgress', 'In Progress')}
               </div>
             </div>
           </div>
@@ -224,7 +226,7 @@ export const ComplaintList: React.FC = () => {
                 {summaryCounts.awaitingVerification}
               </div>
               <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                Awaiting Verification
+                {t('dashboard.awaitingVerification', 'Awaiting Verification')}
               </div>
             </div>
           </div>

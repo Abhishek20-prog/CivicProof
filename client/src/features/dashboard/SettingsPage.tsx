@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ThemeToggleCompact } from '../../components'
 
 export const SettingsPage: React.FC = () => {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const currentLang = i18n.language?.startsWith('hi') ? 'hi' : 'en'
 
   const toggleLanguage = () => {
@@ -36,13 +36,13 @@ export const SettingsPage: React.FC = () => {
         <div className="relative z-10 space-y-2.5 max-w-xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#E8EEDF] dark:bg-[#233228] px-3 py-1 text-xs font-bold text-[#143D2B] dark:text-[#B9D780]">
             <SettingsIcon className="h-3.5 w-3.5" />
-            Preferences
+            {t('settings.preferences', 'Preferences')}
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-            Settings
+            {t('settings.title', 'Settings')}
           </h1>
           <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
-            Customize your CivicProof theme, language, and portal preferences.
+            {t('settings.subtitle', 'Customize your CivicProof theme, language, and portal preferences.')}
           </p>
         </div>
       </section>
@@ -55,9 +55,9 @@ export const SettingsPage: React.FC = () => {
               <Sun className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-cd-text">Theme Appearance</p>
+              <p className="text-sm font-bold text-cd-text">{t('settings.themeAppearance', 'Theme Appearance')}</p>
               <p className="text-xs text-cd-text-muted">
-                Switch between warm cream light mode and dark forest mode.
+                {t('settings.themeDesc', 'Switch between warm cream light mode and dark forest mode.')}
               </p>
             </div>
           </div>

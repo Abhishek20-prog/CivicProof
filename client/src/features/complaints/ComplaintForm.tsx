@@ -12,6 +12,7 @@ import {
 import { useDepartments, useCategories, useCreateComplaint } from './hooks'
 import { evidenceApi } from '../evidence/api'
 import type { ComplaintSeverity, ComplaintLocation } from './types'
+import LocationPicker from '../../components/common/location-picker/LocationPicker'
 
 export const ComplaintForm: React.FC = () => {
   const navigate = useNavigate()
@@ -26,6 +27,7 @@ export const ComplaintForm: React.FC = () => {
   const [address, setAddress] = useState('')
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
+  const [showPicker, setShowPicker] = useState(false)
   const [evidenceUrl, setEvidenceUrl] = useState('')
   const [evidenceUrls, setEvidenceUrls] = useState<string[]>([])
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
@@ -185,37 +187,40 @@ export const ComplaintForm: React.FC = () => {
             </Select>
           </FormField>
 
-          <FormField label="Location Address" htmlFor="cf-address">
-            <Input
-              id="cf-address"
-              type="text"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. 123 Main St, Sector 4"
-            />
-          </FormField>
-
-          <FormField label="Latitude" htmlFor="cf-latitude">
-            <Input
-              id="cf-latitude"
-              type="number"
-              step="any"
-              value={latitude}
-              onChange={(e) => setLatitude(e.target.value)}
-              placeholder="e.g. 28.6139"
-            />
-          </FormField>
-
-          <FormField label="Longitude" htmlFor="cf-longitude">
-            <Input
-              id="cf-longitude"
-              type="number"
-              step="any"
-              value={longitude}
-              onChange={(e) => setLongitude(e.target.value)}
-              placeholder="e.g. 77.2090"
-            />
-          </FormField>
+          <div className="sm:col-span-2">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-foreground">Location</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowPicker((v) => !v)}
+              >
+                {showPicker ? 'Hide map' : 'Pick on map'}
+              </Button>
+            </div>
+            {address && (
+              <p className="text-xs text-muted-foreground mb-2 truncate">
+                {address} {latitude && longitude ? `(${latitude}, ${longitude})` : ''}
+              </p>
+            )}
+            {showPicker && (
+              <LocationPicker
+                initialLocation={
+                  latitude && longitude
+                    ? { lat: Number(latitude), lng: Number(longitude), address }
+                    : null
+                }
+                onConfirm={(val) => {
+                  setLatitude(String(val.lat))
+                  setLongitude(String(val.lng))
+                  if (val.address) setAddress(val.address)
+                  setShowPicker(false)
+                }}
+                onCancel={() => setShowPicker(false)}
+              />
+            )}
+          </div>
         </div>
 
         <div className="mt-5">

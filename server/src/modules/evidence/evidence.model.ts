@@ -10,6 +10,15 @@ export interface IEvidence extends Document {
   secureUrl: string
   width?: number | null
   height?: number | null
+  location?: {
+    type: 'Point'
+    coordinates: [number, number]
+    address?: string | null
+  } | null
+  locationSource?: 'GPS' | 'MANUAL' | null
+  locationAccuracy?: number | null
+  locationAddress?: string | null
+  locationCapturedAt?: Date | null
   privacyScreeningStatus: 'PENDING' | 'CLEAN' | 'FLAGGED' | 'BLOCKED'
   privacyScreeningNotes?: string | null
 }
@@ -52,6 +61,23 @@ const evidenceSchema = new Schema<IEvidence>(
     },
     width: { type: Number },
     height: { type: Number },
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+      },
+      coordinates: {
+        type: [Number],
+      },
+      address: { type: String, trim: true },
+    },
+    locationSource: {
+      type: String,
+      enum: ['GPS', 'MANUAL'],
+    },
+    locationAccuracy: { type: Number },
+    locationAddress: { type: String, trim: true },
+    locationCapturedAt: { type: Date },
     privacyScreeningStatus: {
       type: String,
       enum: ['PENDING', 'CLEAN', 'FLAGGED', 'BLOCKED'],
@@ -64,6 +90,7 @@ const evidenceSchema = new Schema<IEvidence>(
   { timestamps: true },
 )
 
+evidenceSchema.index({ location: '2dsphere' })
 evidenceSchema.index({ complaint: 1, createdAt: -1 })
 evidenceSchema.index({ uploadedBy: 1, createdAt: -1 })
 evidenceSchema.index({ privacyScreeningStatus: 1, createdAt: -1 })

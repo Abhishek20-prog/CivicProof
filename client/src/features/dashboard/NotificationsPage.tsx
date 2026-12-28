@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   Bell,
@@ -12,29 +13,29 @@ import {
 import { useComplaints } from '../complaints/hooks'
 import type { ComplaintStatus } from '../complaints/types'
 
-function getStatusPill(status: ComplaintStatus): { label: string; className: string } {
+function getStatusPill(status: ComplaintStatus, t: any): { label: string; className: string } {
   switch (status) {
     case 'IN_PROGRESS':
     case 'ASSIGNED':
       return {
-        label: 'In Progress',
+        label: t('dashboard.inProgress', 'In Progress'),
         className: 'bg-[#FCE8B2] text-[#8A5A00] dark:bg-[#4A3B18] dark:text-[#F5CF76]',
       }
     case 'RESOLVED':
     case 'CLOSED':
       return {
-        label: 'Resolved',
+        label: t('dashboard.resolved', 'Resolved'),
         className: 'bg-[#DCEFD6] text-[#1D5E3A] dark:bg-[#1E3B2B] dark:text-[#8EE0A8]',
       }
     case 'PENDING':
     case 'ACKNOWLEDGED':
       return {
-        label: 'Awaiting Verification',
+        label: t('dashboard.awaitingVerification', 'Awaiting Verification'),
         className: 'bg-[#DCEBFB] text-[#1E568E] dark:bg-[#1E334A] dark:text-[#8BC3F8]',
       }
     case 'REJECTED':
       return {
-        label: 'Rejected',
+        label: t('evidence.rejected', 'Rejected'),
         className: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
       }
     default:
@@ -46,6 +47,7 @@ function getStatusPill(status: ComplaintStatus): { label: string; className: str
 }
 
 export const NotificationsPage: React.FC = () => {
+  const { t } = useTranslation()
   const { data, isLoading, error } = useComplaints({ page: 1, limit: 25 })
 
   const complaints = data?.complaints ?? []
@@ -99,10 +101,10 @@ export const NotificationsPage: React.FC = () => {
               Activity Feed
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-              Notifications
+              {t('dashboard.activityFeed', 'Activity Feed')}
             </h1>
             <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
-              Status updates, acknowledgements, and resolution progress on your reported civic issues.
+              {t('dashboard.recentActivity', 'Recent Activity')}
             </p>
           </div>
 
@@ -112,7 +114,7 @@ export const NotificationsPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] text-white dark:text-[#141C17] font-bold text-sm sm:text-base shadow-md transition-all"
             >
               <Plus className="h-4 w-4" />
-              <span>File a New Complaint</span>
+              <span>{t('dashboard.fileNewComplaint', 'File a New Complaint')}</span>
             </Link>
           </div>
         </div>
@@ -130,7 +132,7 @@ export const NotificationsPage: React.FC = () => {
                 {stats.active}
               </div>
               <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                Active Updates
+                {t('dashboard.activeUpdates', 'Active Updates')}
               </div>
             </div>
           </div>
@@ -144,7 +146,7 @@ export const NotificationsPage: React.FC = () => {
                 {stats.inProgress}
               </div>
               <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                In Progress
+                {t('dashboard.awakeningVerificationShort', 'In Progress')}
               </div>
             </div>
           </div>
@@ -218,7 +220,7 @@ export const NotificationsPage: React.FC = () => {
         ) : (
           <div className="divide-y divide-[#E3E6D8] dark:divide-cd-border">
             {activeUpdates.map((c) => {
-              const pill = getStatusPill(c.status)
+              const pill = getStatusPill(c.status, t)
               return (
                 <Link
                   key={c.id}

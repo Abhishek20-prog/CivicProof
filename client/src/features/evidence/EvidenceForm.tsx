@@ -10,6 +10,7 @@ import {
 } from '../../components'
 import { useUploadEvidence } from './hooks'
 import { evidenceApi } from './api'
+import LocationPicker from '../../components/common/location-picker/LocationPicker'
 
 const MIME_OPTIONS = [
   'image/jpeg',
@@ -34,6 +35,11 @@ export const EvidenceForm: React.FC = () => {
   const [uploadingFile, setUploadingFile] = useState(false)
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
+  const [showPicker, setShowPicker] = useState(false)
+  const [locLat, setLocLat] = useState('')
+  const [locLng, setLocLng] = useState('')
+  const [locAddress, setLocAddress] = useState('')
+  const locSource = 'MANUAL' as const
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -90,6 +96,18 @@ export const EvidenceForm: React.FC = () => {
         secureUrl: secureUrl.trim(),
         width: width ? Number(width) : undefined,
         height: height ? Number(height) : undefined,
+        location:
+          locLat && locLng
+            ? {
+                type: 'Point',
+                coordinates: [Number(locLng), Number(locLat)],
+                address: locAddress.trim() || undefined,
+              }
+            : undefined,
+        locationSource: locLat && locLng ? locSource : undefined,
+        locationAccuracy: undefined,
+        locationAddress: locAddress.trim() || undefined,
+        locationCapturedAt: locLat && locLng ? new Date().toISOString() : undefined,
       })
       navigate('/evidence')
     } catch (err) {
@@ -266,6 +284,47 @@ export const EvidenceForm: React.FC = () => {
               placeholder="e.g. 1080"
             />
           </FormField>
+        </div>
+
+        <div className="rounded-2xl border border-[#E3E6D8] dark:border-cd-border bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-bold text-cd-text">
+              Evidence location (optional)
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPicker((v) => !v)}
+            >
+              {showPicker ? 'Hide map' : 'Pick on map'}
+            </Button>
+          </div>
+          <p className="text-xs text-cd-text-muted">
+            Records where this evidence was captured. Location metadata does not prove
+            the photo/video was taken at that place.
+          </p>
+          {locAddress && (
+            <p className="text-xs text-muted-foreground truncate">
+              {locAddress} {locLat && locLng ? `(${locLat}, ${locLng})` : ''}
+            </p>
+          )}
+          {showPicker && (
+            <LocationPicker
+              initialLocation={
+                locLat && locLng
+                  ? { lat: Number(locLat), lng: Number(locLng), address: locAddress }
+                  : null
+              }
+              onConfirm={(val) => {
+                setLocLat(String(val.lat))
+                setLocLng(String(val.lng))
+                if (val.address) setLocAddress(val.address)
+                setShowPicker(false)
+              }}
+              onCancel={() => setShowPicker(false)}
+            />
+          )}
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">

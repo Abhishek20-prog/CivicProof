@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   FileText,
   Clock,
@@ -382,6 +383,7 @@ function ComplaintsAreaChart({ buckets }: { buckets: MonthBucket[] }) {
 }
 
 export const CitizenDashboardPage: React.FC = () => {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const [monthsRange, setMonthsRange] = useState<3 | 6 | 12>(6)
 
@@ -450,10 +452,10 @@ export const CitizenDashboardPage: React.FC = () => {
 
         <div className="relative z-10 max-w-xl space-y-3">
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-            Welcome back, {greetingName}! <span aria-hidden="true">👋</span>
+            {t('dashboard.welcomeBack', { name: greetingName })} <span aria-hidden="true">👋</span>
           </h1>
           <p className="text-sm sm:text-base text-cd-text-muted font-medium">
-            Together for a cleaner, safer and more accountable Delhi.
+            {t('dashboard.togetherForBetter')}
           </p>
 
           <Link
@@ -463,7 +465,7 @@ export const CitizenDashboardPage: React.FC = () => {
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#143D2B] dark:bg-[#23573E] text-white shrink-0">
               <ShieldCheck className="w-3.5 h-3.5" />
             </span>
-            <span>Your voice matters. Let&apos;s build a better city together.</span>
+            <span>{t('dashboard.yourVoiceMatters')}</span>
             <ArrowRight className="w-4 h-4 text-cd-text-muted group-hover:translate-x-0.5 transition-transform shrink-0" />
           </Link>
         </div>
@@ -473,7 +475,7 @@ export const CitizenDashboardPage: React.FC = () => {
       <section aria-label="Complaint summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           {
-            label: 'Total Complaints',
+            label: t('dashboard.totalComplaints'),
             value: counts.total,
             trend: totalTrend,
             icon: FileText,
@@ -482,7 +484,7 @@ export const CitizenDashboardPage: React.FC = () => {
             values: buckets.map((b) => b.total),
           },
           {
-            label: 'In Progress',
+            label: t('dashboard.inProgress'),
             value: counts.inProgress,
             trend: progressTrend,
             icon: Clock,
@@ -491,7 +493,7 @@ export const CitizenDashboardPage: React.FC = () => {
             values: buckets.map((b) => b.inProgress),
           },
           {
-            label: 'Resolved',
+            label: t('dashboard.resolved'),
             value: counts.resolved,
             trend: resolvedTrend,
             icon: CheckCircle2,
@@ -500,7 +502,7 @@ export const CitizenDashboardPage: React.FC = () => {
             values: buckets.map((b) => b.resolved),
           },
           {
-            label: 'Awaiting Verification',
+            label: t('dashboard.awaitingVerification'),
             value: counts.awaiting,
             trend: awaitingTrend,
             icon: ShieldAlert,
@@ -559,18 +561,18 @@ export const CitizenDashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-[#143D2B] dark:text-cd-lime" />
-                <h2 className="text-base font-bold text-cd-text">Complaints Overview</h2>
+                <h2 className="text-base font-bold text-cd-text">{t('dashboard.complaintsOverview')}</h2>
               </div>
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-3 text-xs font-semibold text-cd-text-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#143D2B] dark:bg-[#B9D780]" />
-                    Total
+                    {t('dashboard.total')}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#8DBB3F]" />
-                    Resolved
+                    {t('dashboard.resolved')}
                   </span>
                 </div>
 
@@ -580,23 +582,23 @@ export const CitizenDashboardPage: React.FC = () => {
                   onChange={(e) => setMonthsRange(Number(e.target.value) as 3 | 6 | 12)}
                   className="h-8 px-3 rounded-full bg-cd-bg-secondary border border-[#E3E6D8] dark:border-cd-border text-xs font-semibold text-cd-text focus:outline-none focus:ring-2 focus:ring-cd-lime"
                 >
-                  <option value={3}>Last 3 Months</option>
-                  <option value={6}>Last 6 Months</option>
-                  <option value={12}>Last 12 Months</option>
+                  <option value={3}>{t('dashboard.last3Months')}</option>
+                  <option value={6}>{t('dashboard.last6Months')}</option>
+                  <option value={12}>{t('dashboard.last12Months')}</option>
                 </select>
               </div>
             </div>
 
             {isLoading ? (
               <div className="h-[250px] flex items-center justify-center text-sm text-cd-text-muted">
-                Loading chart data...
+                {t('dashboard.loadingChart')}
               </div>
             ) : (
               <div className="space-y-2">
                 <ComplaintsAreaChart buckets={buckets} />
                 {complaints.length === 0 && (
                   <p className="text-xs text-cd-text-muted text-center">
-                    No complaint history yet.
+                    {t('dashboard.noHistory')}
                   </p>
                 )}
               </div>
@@ -608,44 +610,44 @@ export const CitizenDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-cd-deep-green dark:text-cd-lime" />
-                <h2 className="text-base font-bold text-cd-text">Recent Complaints</h2>
+                <h2 className="text-base font-bold text-cd-text">{t('dashboard.recentComplaints')}</h2>
               </div>
               <Link
                 to="/complaints"
                 className="inline-flex items-center gap-1 text-xs font-bold text-cd-deep-green dark:text-cd-lime hover:underline"
               >
-                <span>View All</span>
+                <span>{t('dashboard.viewAll')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             {isLoading && (
               <div className="py-8 text-center text-sm text-cd-text-muted">
-                Loading recent complaints...
+                {t('dashboard.loadingRecent')}
               </div>
             )}
 
             {error && (
               <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-4 flex items-center gap-2.5 text-sm text-red-700 dark:text-red-300">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>Could not load your recent complaints. Please refresh.</span>
+                <span>{t('dashboard.couldNotLoad')}</span>
               </div>
             )}
 
             {!isLoading && !error && recentComplaints.length === 0 && (
               <div className="rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 p-6 text-center space-y-3">
                 <p className="text-sm font-semibold text-cd-text">
-                  You haven&apos;t filed any complaints yet.
+                  {t('dashboard.noComplaintsYet')}
                 </p>
                 <p className="text-xs text-cd-text-muted max-w-md mx-auto">
-                  Report potholes, broken streetlights, sanitation issues, or water leaks with photo evidence.
+                  {t('dashboard.reportIssues')}
                 </p>
                 <Link
                   to="/complaints/new"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#143D2B] text-white text-xs font-bold hover:bg-[#1B523A] transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>File a New Complaint</span>
+                  <span>{t('dashboard.fileNewComplaint')}</span>
                 </Link>
               </div>
             )}
@@ -680,12 +682,14 @@ export const CitizenDashboardPage: React.FC = () => {
                           <p className="text-xs text-cd-text-muted truncate">
                             #{c.id.slice(0, 8)} •{' '}
                             {c.createdAt
-                              ? `Filed on ${new Date(c.createdAt).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                })}`
-                              : 'Recently filed'}
+                              ? t('dashboard.filedOn', {
+                                  date: new Date(c.createdAt).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  }),
+                                })
+                              : t('dashboard.recentlyFiled')}
                           </p>
                         </div>
                       </div>
@@ -712,7 +716,7 @@ export const CitizenDashboardPage: React.FC = () => {
           <section className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-3.5">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-[#E5A93C]" />
-              <h2 className="text-base font-bold text-cd-text">Quick Actions</h2>
+              <h2 className="text-base font-bold text-cd-text">{t('dashboard.quickActions')}</h2>
             </div>
 
             <div className="space-y-2.5">
@@ -722,7 +726,7 @@ export const CitizenDashboardPage: React.FC = () => {
               >
                 <span className="flex items-center gap-2.5">
                   <Plus className="w-4 h-4" />
-                  <span>File a New Complaint</span>
+                  <span>{t('dashboard.fileNewComplaint')}</span>
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
@@ -732,7 +736,7 @@ export const CitizenDashboardPage: React.FC = () => {
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/70 border border-[#E3E6D8] dark:border-cd-border text-sm font-semibold text-cd-text hover:bg-[#E8EEDF] dark:hover:bg-cd-soft-sage transition"
               >
                 <Search className="w-4 h-4 text-cd-text-muted" />
-                <span>Track Your Complaint</span>
+                <span>{t('dashboard.trackComplaint')}</span>
               </Link>
 
               <Link
@@ -740,7 +744,7 @@ export const CitizenDashboardPage: React.FC = () => {
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/70 border border-[#E3E6D8] dark:border-cd-border text-sm font-semibold text-cd-text hover:bg-[#E8EEDF] dark:hover:bg-cd-soft-sage transition"
               >
                 <List className="w-4 h-4 text-cd-text-muted" />
-                <span>View All Complaints</span>
+                <span>{t('dashboard.viewAllComplaints')}</span>
               </Link>
 
               <Link
@@ -748,7 +752,7 @@ export const CitizenDashboardPage: React.FC = () => {
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/70 border border-[#E3E6D8] dark:border-cd-border text-sm font-semibold text-cd-text hover:bg-[#E8EEDF] dark:hover:bg-cd-soft-sage transition"
               >
                 <ImageIcon className="w-4 h-4 text-cd-text-muted" />
-                <span>Upload Evidence</span>
+                <span>{t('dashboard.uploadEvidence')}</span>
               </Link>
             </div>
           </section>
@@ -760,13 +764,13 @@ export const CitizenDashboardPage: React.FC = () => {
                 <Leaf className="w-4 h-4 text-[#8DBB3F]" />
               </div>
               <h3 className="text-lg font-bold leading-snug text-white">
-                A more transparent and accountable city — together.
+                {t('dashboard.transparentCity')}
               </h3>
               <Link
                 to="/complaints"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F6F5EC] text-[#143D2B] text-xs font-bold shadow-sm hover:bg-white transition"
               >
-                <span>Learn More</span>
+                <span>{t('dashboard.learnMore')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

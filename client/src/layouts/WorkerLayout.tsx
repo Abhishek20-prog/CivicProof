@@ -11,6 +11,7 @@ import {
   ChevronDown,
   User as UserIcon,
   Settings,
+  Globe,
 } from 'lucide-react'
 import { useAuthStore } from '../stores/auth'
 import type { UserRole } from '../stores/auth'
@@ -42,7 +43,9 @@ function getInitials(name: string): string {
 }
 
 export const WorkerLayout: React.FC = () => {
-  const { t } = useTranslation(['nav', 'common', 'auth'])
+  const { t, i18n } = useTranslation(['nav', 'common', 'auth'])
+  const currentLang = i18n.language?.startsWith('hi') ? 'hi' : 'en'
+  const toggleLanguage = () => { const n = currentLang === 'en' ? 'hi' : 'en'; void i18n.changeLanguage(n); if (typeof document !== 'undefined') document.documentElement.lang = n }
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
   const location = useLocation()
@@ -180,7 +183,9 @@ export const WorkerLayout: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <ThemeToggleCompact />
+<button type="button" onClick={toggleLanguage} aria-label={currentLang === 'en' ? 'Switch language to Hindi' : 'Switch language to English'} title={currentLang === 'en' ? 'हिन्दी में देखें' : 'View in English'} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border text-cd-text hover:bg-cd-soft-sage transition text-xs font-semibold"><Globe className="h-3.5 w-3.5 text-cd-primary-sage" /><span>{currentLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span></button>
+
+                            <ThemeToggleCompact />
 
               <div className="hidden sm:block h-5 w-px bg-cd-border" />
 

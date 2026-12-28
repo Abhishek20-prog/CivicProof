@@ -1,5 +1,11 @@
 export type PrivacyScreeningStatus = 'PENDING' | 'CLEAN' | 'FLAGGED' | 'BLOCKED'
 
+export interface EvidenceLocation {
+  type: 'Point'
+  coordinates: [number, number]
+  address?: string | null
+}
+
 export interface Evidence {
   id: string
   complaintId: string
@@ -11,6 +17,11 @@ export interface Evidence {
   secureUrl: string
   width?: number | null
   height?: number | null
+  location?: EvidenceLocation | null
+  locationSource?: 'GPS' | 'MANUAL' | null
+  locationAccuracy?: number | null
+  locationAddress?: string | null
+  locationCapturedAt?: string
   privacyScreeningStatus: PrivacyScreeningStatus
   privacyScreeningNotes?: string | null
   createdAt?: string
@@ -42,6 +53,11 @@ export interface UploadEvidenceInput {
   secureUrl: string
   width?: number
   height?: number
+  location?: EvidenceLocation
+  locationSource?: 'GPS' | 'MANUAL'
+  locationAccuracy?: number
+  locationAddress?: string
+  locationCapturedAt?: string
 }
 
 export interface PrivacyScreeningInput {

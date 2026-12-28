@@ -11,24 +11,26 @@ import {
   User as UserIcon,
   Settings,
   ChevronDown,
+  Globe,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../stores/auth'
 import { BrandLogo, ThemeToggleCompact } from '../components'
 import { complaintsApi } from '../features/complaints/api'
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: Home },
-  { to: '/complaints', label: 'Complaints', icon: FileText },
-  { to: '/evidence', label: 'Evidence', icon: ImageIcon },
-  { to: '/notifications', label: 'Notifications', icon: Bell, hasBadge: true },
-  { to: '/profile', label: 'Profile', icon: UserIcon },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard', label: 'nav.dashboard', fallback: 'Dashboard', icon: Home },
+  { to: '/complaints', label: 'nav.complaints', fallback: 'Complaints', icon: FileText },
+  { to: '/evidence', label: 'nav.evidence', fallback: 'Evidence', icon: ImageIcon },
+  { to: '/notifications', label: 'nav.notifications', fallback: 'Notifications', icon: Bell, hasBadge: true },
+  { to: '/profile', label: 'nav.profile', fallback: 'Profile', icon: UserIcon },
+  { to: '/settings', label: 'nav.settings', fallback: 'Settings', icon: Settings },
 ]
 
-function getUserDisplayName(email?: string | null, displayName?: string | null): string {
+function getUserDisplayName(email?: string | null, displayName?: string | null, fallback = 'Citizen'): string {
   if (displayName && displayName.trim()) return displayName.trim()
-  if (!email) return 'Citizen'
-  const local = email.split('@')[0] || 'Citizen'
+  if (!email) return fallback
+  const local = email.split('@')[0] || fallback
   return local
     .split(/[._-]+/)
     .filter(Boolean)
@@ -44,7 +46,10 @@ function getInitials(name: string): string {
 }
 
 export const CitizenLayout: React.FC = () => {
+  const { t, i18n } = useTranslation(['nav', 'common', 'auth'])
   const { user, logout } = useAuthStore()
+  const currentLang = i18n.language?.startsWith('hi') ? 'hi' : 'en'
+  const toggleLanguage = () => { const n = currentLang === 'en' ? 'hi' : 'en'; void i18n.changeLanguage(n); if (typeof document !== 'undefined') document.documentElement.lang = n }
   const navigate = useNavigate()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -74,7 +79,7 @@ export const CitizenLayout: React.FC = () => {
     }
   }, [user?.id])
 
-  const displayName = getUserDisplayName(user?.email, user?.profile?.displayName)
+  const displayName = getUserDisplayName(user?.email, user?.profile?.displayName, t('common.citizen', 'Citizen'))
   const initials = getInitials(displayName)
 
   const handleLogout = () => {
@@ -145,7 +150,7 @@ export const CitizenLayout: React.FC = () => {
                         isActive ? 'text-cd-deep-green dark:text-cd-lime' : 'text-cd-text-muted'
                       }`}
                     />
-                    <span>{item.label}</span>
+                    <span>{t(item.label, item.fallback)}</span>
                   </span>
                   {item.hasBadge && unreadCount > 0 && (
                     <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-cd-orange text-white text-[11px] font-bold">
@@ -179,7 +184,7 @@ export const CitizenLayout: React.FC = () => {
             className="relative z-20 w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#143D2B] dark:text-cd-beige rounded-xl bg-white/40 dark:bg-white/5 hover:bg-white/75 dark:hover:bg-cd-sidebar-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            <span>Logout</span>
+            <span>{t('auth.signOut', 'Logout')}</span>
           </button>
         </div>
       </aside>
@@ -210,7 +215,7 @@ export const CitizenLayout: React.FC = () => {
                   className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cd-surface border border-[#E3E6D8] dark:border-cd-border text-xs sm:text-sm font-semibold text-cd-text shadow-[0_2px_8px_rgba(20,61,43,0.04)] hover:bg-[#F1F4EA] dark:hover:bg-cd-elevated transition"
                 >
                   <UserIcon className="h-3.5 w-3.5 text-cd-primary-sage" />
-                  <span>Citizen Portal</span>
+                  <span>{t('nav.citizenPortal', 'Citizen Portal')}</span>
                   <ChevronDown className="h-3.5 w-3.5 text-cd-text-muted" />
                 </button>
 
@@ -221,21 +226,21 @@ export const CitizenLayout: React.FC = () => {
                       onClick={() => setPortalOpen(false)}
                       className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
                     >
-                      Dashboard
+                      {t('nav.dashboard', 'Dashboard')}
                     </Link>
                     <Link
                       to="/complaints"
                       onClick={() => setPortalOpen(false)}
                       className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
                     >
-                      My Complaints
+                      {t('nav.myComplaints', 'My Complaints')}
                     </Link>
                     <Link
                       to="/complaints/new"
                       onClick={() => setPortalOpen(false)}
                       className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
                     >
-                      File New Complaint
+                      {t('nav.fileNewComplaint', 'File New Complaint')}
                     </Link>
                   </div>
                 )}
@@ -244,6 +249,7 @@ export const CitizenLayout: React.FC = () => {
 
             {/* Right: Theme Toggle + User Avatar & Name */}
             <div className="flex items-center gap-3 shrink-0 relative">
+              <button type="button" onClick={toggleLanguage} aria-label={currentLang === 'en' ? 'Switch language to Hindi' : 'Switch language to English'} title={currentLang === 'en' ? 'हिन्दी में देखें' : 'View in English'} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border text-cd-text hover:bg-cd-soft-sage transition text-xs font-semibold"><Globe className="h-3.5 w-3.5 text-cd-primary-sage" /><span>{currentLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span></button>
               <ThemeToggleCompact />
 
               <div className="hidden sm:block h-5 w-px bg-cd-border" />
@@ -278,21 +284,21 @@ export const CitizenLayout: React.FC = () => {
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
                     >
-                      Profile
+                      {t('nav.profile', 'Profile')}
                     </Link>
                     <Link
                       to="/settings"
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-cd-text hover:bg-cd-bg-secondary"
                     >
-                      Settings
+                      {t('nav.settings', 'Settings')}
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-cd-bg-secondary"
                     >
-                      Logout
+                      {t('auth.signOut', 'Logout')}
                     </button>
                   </div>
                 )}

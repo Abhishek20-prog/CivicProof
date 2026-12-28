@@ -1,6 +1,6 @@
 import { useAuthStore } from '../stores/auth'
 
-const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').trim()
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api').trim()
 export const API_BASE = RAW_API_BASE.replace(/\/+$/, '')
 
 export const buildApiUrl = (path: string): string => {

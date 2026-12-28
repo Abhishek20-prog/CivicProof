@@ -21,6 +21,7 @@ export const common = {
   edit: 'संपादित करें',
   back: 'वापस',
   home: 'होम',
+  citizen: 'नागरिक',
   search: 'खोजें',
   filter: 'फ़िल्टर',
   status: 'स्थिति',
@@ -34,6 +35,7 @@ export const common = {
   forbidden: 'अनुमति अपर्याप्त',
   accountNotActive: 'खाता सक्रिय नहीं है',
   firebaseNotConfigured: 'Firebase कॉन्फ़िगर नहीं किया गया है। VITE_FIREBASE_* पर्यावरण चर सेट करें।',
+  clearFilters: 'फ़िल्टर साफ़ करें',
 }
 
 export const nav = {
@@ -46,9 +48,15 @@ export const nav = {
   account: 'खाता',
   navigation: 'नेविगेशन',
   dashboard: 'डैशबोर्ड',
+  notifications: 'सूचनाएं',
+  profile: 'प्रोफ़ाइल',
+  settings: 'सेटिंग्स',
   workerPortal: 'कार्यकर्ता पोर्टल',
   adminNavigation: 'एडमिन नेविगेशन',
   adminPortal: 'एडमिन पोर्टल',
+  citizenPortal: 'नागरिक पोर्टल',
+  myComplaints: 'मेरी शिकायतें',
+  fileNewComplaint: 'नई शिकायत दर्ज करें',
 }
 
 export const complaints = {
@@ -93,6 +101,8 @@ export const evidence = {
   uploadSuccess: 'सबूत सफलतापूर्वक अपलोड किया गया।',
   deleteSuccess: 'सबूत सफलतापूर्वक हटा दिया गया।',
   areYouSure: 'क्या आप वाकई इस सबूत को हटाना चाहते हैं?',
+  clean: 'स्वच्छ',
+  flagged: 'झंडित',
 }
 
 export const workOrders = {
@@ -292,6 +302,80 @@ export const landing = {
   footerCopyright: '© {{year}} CivicProof. सर्वाधिकार सुरक्षित।',
 }
 
+export const settings = {
+  preferences: 'प्राथमिकताएं',
+  title: 'सेटिंग्स',
+  subtitle: 'अपनी CivicProof थीम, भाषा और पोर्टल प्राथमिकताएं अनुकूलित करें।',
+  themeAppearance: 'थीम दिखावट',
+  themeDesc: 'वार्म क्रीम लाइट मोड और डार्क फॉरेस्ट मोड के बीच स्विच करें।',
+  displayLanguage: 'प्रदर्शन भाषा',
+  currentlySetTo: 'वर्तमान में {{lang}} पर सेट है।',
+  complaintUpdates: 'शिकायत अपडेट',
+  complaintUpdatesDesc: 'सक्रिय स्थिति अपडेट और प्राधिकरण प्रतिक्रियाएं देखें।',
+  open: 'खोलें',
+  accountRole: 'खाता और भूमिका',
+  accountRoleDesc: 'अपना सत्यापित CivicProof खाता विवरण देखें।',
+  profile: 'प्रोफ़ाइल',
+}
+
+export const profile = {
+  title: 'प्रोफ़ाइल',
+  citizenPortal: 'CivicProof नागरिक पोर्टल',
+  accountInfo: 'खाता जानकारी',
+  fullName: 'पूरा नाम',
+  emailAddress: 'ईमेल पता',
+  notAvailable: 'उपलब्ध नहीं है',
+  submittedComplaints: 'दर्ज शिकायतें',
+  portalRole: 'पोर्टल भूमिका',
+  accountShortcuts: 'खाता शॉर्टकट',
+  viewMyComplaints: 'मेरी शिकायतें देखें',
+  themePreferences: 'थीम और प्राथमिकताएं',
+}
+
+export const dashboard = {
+  welcomeBack: 'वापस स्वागत है, {{name}}!',
+  togetherForBetter: 'एक स्वच्छ, सुरक्षित और अधिक जवाबदेह दिल्ली के लिए साथ मिलकर।',
+  yourVoiceMatters: 'आपकी आवाज़ मायने रखती है। आइए साथ मिलकर एक बेहतर शहर बनाएं।',
+  totalComplaints: 'कुल शिकायतें',
+  inProgress: 'प्रगति पर',
+  resolved: 'समाधान हो गया',
+  awaitingVerification: 'सत्यापन लंबित',
+  complaintsOverview: 'शिकायत अवलोकन',
+  total: 'कुल',
+  last3Months: 'पिछले 3 महीने',
+  last6Months: 'पिछले 6 महीने',
+  last12Months: 'पिछले 12 महीने',
+  loadingChart: 'चार्ट डेटा लोड हो रहा है...',
+  noHistory: 'अभी तक कोई शिकायत इतिहास नहीं है।',
+  recentComplaints: 'हालिया शिकायतें',
+  viewAll: 'सभी देखें',
+  loadingRecent: 'हालिया शिकायतें लोड हो रही हैं...',
+  couldNotLoad: 'आपकी हालिया शिकायतें लोड नहीं हो सकीं। कृपया रीफ्रेश करें।',
+  noComplaintsYet: 'आपने अभी तक कोई शिकायत दर्ज नहीं की है।',
+  reportIssues: 'फोटो प्रमाण के साथ गड्ढों, टूटी हुई स्ट्रीटलाइट, स्वच्छता के मुद्दों या पानी के रिसाव की रिपोर्ट करें।',
+  fileNewComplaint: 'नई शिकायत दर्ज करें',
+  filedOn: 'दर्ज की गई: {{date}}',
+  recentlyFiled: 'हाल ही में दर्ज',
+  quickActions: 'त्वरित क्रियाएं',
+  trackComplaint: 'अपनी शिकायत ट्रैक करें',
+  viewAllComplaints: 'सभी शिकायतें देखें',
+  uploadEvidence: 'प्रमाण अपलोड करें',
+  transparentCity: 'एक अधिक पारदर्शी और जवाबदेह शहर — साथ मिलकर।',
+  learnMore: 'और जानें',
+  activityFeed: 'गतिविधि फीड',
+  recentActivity: 'हालिया गतिविधि',
+  viewAllComplaintsAlt: 'सभी शिकायतें देखें',
+  activeUpdates: 'क्रियाशील अद्यतन',
+  awaitingVerificationShort: 'सत्यापन लंबित',
+  resolvedShort: 'समाधान',
+  pending: 'लंबित',
+  acknowledged: 'स्वीकृत',
+  totalFiles: 'कुल फ़ाइलें',
+  pageOf: 'पेज {{page}} / {{totalPages}} · {{total}} कुल',
+  previous: 'पिछला',
+  next: 'आगे',
+}
+
 export default {
   common,
   nav,
@@ -303,4 +387,7 @@ export default {
   departments,
   auth,
   landing,
+  dashboard,
+  settings,
+  profile,
 }

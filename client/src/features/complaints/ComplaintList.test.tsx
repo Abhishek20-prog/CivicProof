@@ -53,8 +53,8 @@ describe('ComplaintList (Citizen Dashboard)', () => {
 
     const { container, unmount } = await renderComplaintList()
 
-    expect(container.textContent).toContain('Your Civic Dashboard')
-    expect(container.textContent).toContain('Submit Complaint')
+    expect(container.textContent).toContain('Complaints')
+    expect(container.textContent).toContain('File a New Complaint')
     expect(container.textContent).toContain('No complaints found')
     expect(container.textContent).toContain('Submit complaint')
     expect(container.textContent).toContain('Clear filters')

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   Calendar,
@@ -72,6 +73,7 @@ const formatDate = (value?: string): string => {
 }
 
 export const EvidenceList: React.FC = () => {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [privacyStatus, setPrivacyStatus] = useState<PrivacyScreeningStatus | ''>('')
   const [page, setPage] = useState<number>(1)
@@ -166,11 +168,10 @@ export const EvidenceList: React.FC = () => {
               Accountability Record
             </span>
             <h1 className="text-2xl font-extrabold tracking-tight text-cd-text sm:text-4xl">
-              Evidence
+              {t('evidence.title', 'Evidence')}
             </h1>
             <p className="text-sm font-medium leading-relaxed text-cd-text-muted sm:text-base">
-              Files attached to complaints, shown with their privacy-screening status so the
-              public record stays accurate.
+              {t('evidence.description', 'Files attached to complaints, shown with their privacy-screening status so the public record stays accurate.')}
             </p>
           </div>
           <div className="shrink-0 relative z-20">
@@ -179,7 +180,7 @@ export const EvidenceList: React.FC = () => {
               className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] px-5 py-3 text-sm font-bold text-white dark:text-[#141C17] shadow-md transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cd-lime sm:text-base"
             >
               <FileUp className="h-4 w-4 transition-transform group-hover:rotate-12" aria-hidden="true" />
-              Upload Evidence
+              {t('evidence.uploadEvidence', 'Upload Evidence')}
             </Link>
           </div>
         </div>
@@ -197,7 +198,9 @@ export const EvidenceList: React.FC = () => {
             </div>
             <div>
               <p className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{summary.total}</p>
-              <p className="text-xs font-semibold text-cd-text-muted leading-snug">Total Files</p>
+              <p className="text-xs font-semibold text-cd-text-muted leading-snug">
+                {t('dashboard.totalFiles', 'Total Files')}
+              </p>
             </div>
           </div>
 
@@ -207,7 +210,9 @@ export const EvidenceList: React.FC = () => {
             </div>
             <div>
               <p className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{summary.pending}</p>
-              <p className="text-xs font-semibold text-cd-text-muted leading-snug">Pending Screening</p>
+              <p className="text-xs font-semibold text-cd-text-muted leading-snug">
+                {t('evidence.pending', 'Pending Screening')}
+              </p>
             </div>
           </div>
 
@@ -217,7 +222,9 @@ export const EvidenceList: React.FC = () => {
             </div>
             <div>
               <p className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{summary.clean}</p>
-              <p className="text-xs font-semibold text-cd-text-muted leading-snug">Screened Clean</p>
+              <p className="text-xs font-semibold text-cd-text-muted leading-snug">
+                {t('evidence.clean', 'Screened Clean')}
+              </p>
             </div>
           </div>
 
@@ -227,7 +234,9 @@ export const EvidenceList: React.FC = () => {
             </div>
             <div>
               <p className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">{summary.flagged}</p>
-              <p className="text-xs font-semibold text-cd-text-muted leading-snug">Flagged / Blocked</p>
+              <p className="text-xs font-semibold text-cd-text-muted leading-snug">
+                {t('evidence.flagged', 'Flagged / Blocked')}
+              </p>
             </div>
           </div>
         </div>
@@ -239,7 +248,7 @@ export const EvidenceList: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-end">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="evidence-complaint-search" className="text-sm font-medium text-cd-text">
-                Search by Complaint ID
+                {t('complaint.searchById', 'Search by Complaint ID')}
               </label>
               <div className="relative">
                 <FolderSearch
@@ -262,7 +271,7 @@ export const EvidenceList: React.FC = () => {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="evidence-privacy-filter" className="text-sm font-medium text-cd-text">
-                Privacy Screening
+                {t('evidence.privacyScreening', 'Privacy Screening')}
               </label>
               <Select
                 id="evidence-privacy-filter"
@@ -289,7 +298,7 @@ export const EvidenceList: React.FC = () => {
               className="lg:mb-0"
             >
               <Filter className="h-4 w-4" aria-hidden="true" />
-              Clear filters
+              {t('common.clearFilters', 'Clear filters')}
             </Button>
 
             <div className="flex items-end lg:justify-end">
@@ -308,11 +317,11 @@ export const EvidenceList: React.FC = () => {
       {items.length === 0 ? (
         <EmptyState
           icon={<FileUp className="h-6 w-6" aria-hidden="true" />}
-          title={hasActiveFilters ? 'No evidence matches your filters' : 'No evidence uploaded yet'}
+          title={hasActiveFilters ? t('evidence.noResultsMatchFilters', 'No evidence matches your filters') : t('evidence.noEvidenceUploadedYet', 'No evidence uploaded yet')}
           description={
             hasActiveFilters
-              ? 'Try a different complaint ID or privacy screening status.'
-              : 'When a citizen or staff member uploads evidence for a complaint, it will appear here with its privacy-screening status.'
+              ? t('evidence.tryDifferent', 'Try a different complaint ID or privacy screening status.')
+              : t('evidence.whenEvidenceUploaded', 'When a citizen or staff member uploads evidence for a complaint, it will appear here with its privacy-screening status.')
           }
           action={
             hasActiveFilters ? (
@@ -322,7 +331,7 @@ export const EvidenceList: React.FC = () => {
             ) : (
               <Link to="/evidence/new">
                 <Button variant="primary" size="sm">
-                  Upload Evidence
+                  {t('evidence.uploadEvidence', 'Upload Evidence')}
                 </Button>
               </Link>
             )
@@ -431,7 +440,7 @@ export const EvidenceList: React.FC = () => {
           {evData && evData.totalPages > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-cd-surface p-4 shadow-sm">
               <p className="text-sm text-cd-text-muted">
-                Page {evData.page} of {evData.totalPages} · {evData.total} total
+                {t('dashboard.pageOf', { page: evData.page, totalPages: evData.totalPages, total: evData.total })}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -440,7 +449,7 @@ export const EvidenceList: React.FC = () => {
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={page === 1}
                 >
-                  Previous
+                  {t('dashboard.previous', 'Previous')}
                 </Button>
                 <Button
                   variant="secondary"
@@ -450,7 +459,7 @@ export const EvidenceList: React.FC = () => {
                   }
                   disabled={page === evData.totalPages}
                 >
-                  Next
+                  {t('dashboard.next', 'Next')}
                 </Button>
               </div>
             </div>
@@ -464,25 +473,25 @@ export const EvidenceList: React.FC = () => {
       onOpenChange={(open) => {
         if (!open) setDeleteTarget(null)
       }}
-      title="Delete evidence"
-      description="This file will be removed from the record. This action cannot be undone."
+      title={t('evidence.deleteDialogTitle', 'Delete evidence')}
+      description={t('evidence.deleteDialogDescription', 'This file will be removed from the record. This action cannot be undone.')}
       footer={
         <>
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             variant="destructive"
             loading={deleteMutation.isPending}
             onClick={handleDelete}
           >
-            Delete
+            {t('common.delete', 'Delete')}
           </Button>
         </>
       }
     >
       <p className="text-sm text-muted-foreground">
-        {deleteTarget ? `"${deleteTarget.name}" will be permanently deleted.` : ''}
+        {deleteTarget ? `"${deleteTarget.name}" ${t('evidence.permanentlyDeleted', 'will be permanently deleted.')}` : ''}
       </p>
     </Dialog>
     </div>

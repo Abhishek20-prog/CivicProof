@@ -1,5 +1,18 @@
 import { z } from 'zod'
 
+export const evidenceLocationSchema = z
+  .object({
+    type: z.literal('Point'),
+    coordinates: z
+      .tuple([z.number(), z.number()])
+      .refine(
+        ([lon, lat]) => lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90,
+        { message: 'Invalid coordinates' },
+      ),
+    address: z.string().optional(),
+  })
+  .optional()
+
 export const uploadEvidenceSchema = z.object({
   complaintId: z.string().min(1, 'Complaint ID is required'),
   originalName: z.string().min(1, 'Original file name is required'),
@@ -20,6 +33,11 @@ export const uploadEvidenceSchema = z.object({
   secureUrl: z.string().url('Secure URL must be a valid URL'),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
+  location: evidenceLocationSchema,
+  locationSource: z.enum(['GPS', 'MANUAL']).optional(),
+  locationAccuracy: z.number().nonnegative().optional(),
+  locationAddress: z.string().optional(),
+  locationCapturedAt: z.string().datetime().optional(),
 })
 
 export const privacyScreeningSchema = z.object({

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { User as UserIcon, Mail, ShieldCheck, ArrowRight, FileText, Settings } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../stores/auth'
 import { useComplaints } from '../complaints/hooks'
 
@@ -13,10 +14,11 @@ function getInitials(name?: string | null, email?: string | null): string {
 }
 
 export const ProfilePage: React.FC = () => {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const { data: complaintsData } = useComplaints({ page: 1, limit: 50 })
 
-  const displayName = user?.profile?.displayName?.trim() || 'Citizen Account'
+  const displayName = user?.profile?.displayName?.trim() || t('common.citizen', 'Citizen')
   const initials = getInitials(user?.profile?.displayName, user?.email)
   const totalComplaints = complaintsData?.total ?? complaintsData?.complaints?.length ?? 0
 
@@ -46,7 +48,7 @@ export const ProfilePage: React.FC = () => {
               {displayName}
             </h1>
             <p className="text-sm text-cd-text-muted font-medium">
-              {user?.email || 'CivicProof Citizen Portal'}
+              {user?.email || t('profile.citizenPortal', 'CivicProof Citizen Portal')}
             </p>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8EEDF] dark:bg-[#233228] text-[#143D2B] dark:text-[#B9D780] text-xs font-bold">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -59,7 +61,7 @@ export const ProfilePage: React.FC = () => {
       {/* Account Details & Quick Links */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-8 rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-6 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-5">
-          <h2 className="text-base font-bold text-cd-text">Account Information</h2>
+          <h2 className="text-base font-bold text-cd-text">{t('profile.accountInfo', 'Account Information')}</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/70 border border-[#E3E6D8] dark:border-cd-border p-4 flex items-center gap-3">
@@ -67,7 +69,7 @@ export const ProfilePage: React.FC = () => {
                 <UserIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-cd-text-muted">Full Name</p>
+                <p className="text-xs font-semibold text-cd-text-muted">{t('profile.fullName', 'Full Name')}</p>
                 <p className="text-sm font-bold text-cd-text truncate">{displayName}</p>
               </div>
             </div>
@@ -77,8 +79,8 @@ export const ProfilePage: React.FC = () => {
                 <Mail className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-cd-text-muted">Email Address</p>
-                <p className="text-sm font-bold text-cd-text truncate">{user?.email || 'Not available'}</p>
+                <p className="text-xs font-semibold text-cd-text-muted">{t('profile.emailAddress', 'Email Address')}</p>
+                <p className="text-sm font-bold text-cd-text truncate">{user?.email || t('profile.notAvailable', 'Not available')}</p>
               </div>
             </div>
 
@@ -87,7 +89,7 @@ export const ProfilePage: React.FC = () => {
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-cd-text-muted">Submitted Complaints</p>
+                <p className="text-xs font-semibold text-cd-text-muted">{t('profile.submittedComplaints', 'Submitted Complaints')}</p>
                 <p className="text-sm font-bold text-cd-text tabular-nums">{totalComplaints}</p>
               </div>
             </div>
@@ -97,7 +99,7 @@ export const ProfilePage: React.FC = () => {
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-cd-text-muted">Portal Role</p>
+                <p className="text-xs font-semibold text-cd-text-muted">{t('profile.portalRole', 'Portal Role')}</p>
                 <p className="text-sm font-bold text-cd-text">{user?.role || 'CITIZEN'}</p>
               </div>
             </div>
@@ -105,12 +107,12 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-6 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-3">
-          <h2 className="text-base font-bold text-cd-text">Account Shortcuts</h2>
+          <h2 className="text-base font-bold text-cd-text">{t('profile.accountShortcuts', 'Account Shortcuts')}</h2>
           <Link
             to="/complaints"
             className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#143D2B] text-white font-bold text-sm hover:bg-[#1B523A] transition"
           >
-            <span>View My Complaints</span>
+            <span>{t('profile.viewMyComplaints', 'View My Complaints')}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
@@ -119,7 +121,7 @@ export const ProfilePage: React.FC = () => {
           >
             <span className="flex items-center gap-2">
               <Settings className="w-4 h-4 text-cd-text-muted" />
-              <span>Theme &amp; Preferences</span>
+              <span>{t('profile.themePreferences', 'Theme & Preferences')}</span>
             </span>
             <ArrowRight className="w-4 h-4 text-cd-text-muted" />
           </Link>

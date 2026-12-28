@@ -50,6 +50,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       return
     }
 
+    if (!/^\d{10}$/.test(mobileNumber.trim())) {
+      setErrorMsg('Mobile number must be 10 digits.')
+      setLoading(false)
+      return
+    }
+
     try {
       const firebaseAuth = getFirebaseAuth()
       if (!firebaseAuth || !isFirebaseConfigured()) {
@@ -153,7 +159,6 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             </label>
             <input
               type="text"
-              required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
@@ -169,10 +174,13 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           <input
             type="tel"
             required
+            inputMode="numeric"
+            pattern="[0-9]{10}"
+            maxLength={10}
             value={mobileNumber}
-            onChange={(e) => setMobileNumber(e.target.value)}
+            onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
             className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
-            placeholder="+1 (555) 000-0000"
+            placeholder="10-digit mobile number"
           />
         </div>
 
