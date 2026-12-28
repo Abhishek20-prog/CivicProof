@@ -30,6 +30,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [workEmail, setWorkEmail] = useState('')
+  const [workPhone, setWorkPhone] = useState('')
+  const [departmentName, setDepartmentName] = useState('')
+  const [departmentPhone, setDepartmentPhone] = useState('')
+  const [workRole, setWorkRole] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [loading, setLoading] = useState(false)
@@ -131,7 +136,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
-              First Name
+              {t('auth.firstName')}
             </label>
             <input
               type="text"
@@ -144,7 +149,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           </div>
           <div>
             <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
-              Last Name
+              {t('auth.lastName')}
             </label>
             <input
               type="text"
@@ -159,7 +164,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
         <div>
           <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
-            Mobile Number
+            {t('auth.mobileNumber')}
           </label>
           <input
             type="tel"
@@ -170,6 +175,62 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             placeholder="+1 (555) 000-0000"
           />
         </div>
+
+        {roleIntent === 'AUTHORITY' && (
+          <div className="space-y-4 p-4 bg-muted/20 border border-border rounded-xl">
+            <p className="text-sm font-semibold text-foreground/80">{t('auth.authorityDetails')}</p>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.identityCard')}</label>
+              <input type="file" accept="image/*,application/pdf" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.workEmail')}</label>
+              <input type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="work@department.gov" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.workPhoneNumber')}</label>
+              <input type="tel" value={workPhone} onChange={(e) => setWorkPhone(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="+1 (555) 000-0000" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.departmentPhoneNumber')}</label>
+              <input type="tel" value={departmentPhone} onChange={(e) => setDepartmentPhone(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="+1 (555) 000-0000" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.departmentName')}</label>
+              <input type="text" value={departmentName} onChange={(e) => setDepartmentName(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="Public Works Department" />
+            </div>
+          </div>
+        )}
+
+        {roleIntent === 'SUPERVISOR' && (
+          <div className="space-y-4 p-4 bg-muted/20 border border-border rounded-xl">
+            <p className="text-sm font-semibold text-foreground/80">{t('auth.supervisorDetails')}</p>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.workRole')}</label>
+              <input type="text" value={workRole} onChange={(e) => setWorkRole(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="Field Supervisor" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.identityCard')}</label>
+              <input type="file" accept="image/*,application/pdf" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.officialPapers')}</label>
+              <input type="file" accept="image/*,application/pdf" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.workEmail')}</label>
+              <input type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="work@department.gov" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.workPhoneNumber')}</label>
+              <input type="tel" value={workPhone} onChange={(e) => setWorkPhone(e.target.value)} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" placeholder="+1 (555) 000-0000" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-foreground/80 mb-1.5">{t('auth.visitingCard')}</label>
+              <input type="file" accept="image/*" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition" />
+            </div>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-semibold text-foreground/80 mb-1.5">
@@ -197,7 +258,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full bg-background border border-border rounded-xl px-4 py-3 pr-11 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
-              placeholder="Min. 6 characters"
+              placeholder={t('auth.minChars')}
             />
             <button
               type="button"
@@ -221,7 +282,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
-            placeholder="Repeat password"
+            placeholder={t('auth.repeatPassword')}
           />
         </div>
 
@@ -247,7 +308,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           </div>
           {roleIntent !== 'CITIZEN' && (
             <p className="text-xs text-muted-foreground pt-1">
-              You'll be registered as a citizen first, then redirected to apply for {roleIntent.toLowerCase()} verification.
+              {t('auth.citizenFirst', { role: roleIntent.toLowerCase() })}
             </p>
           )}
         </div>
@@ -280,7 +341,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             <BrandLogo imgClassName="h-11" />
             <div>
               <h2 className="text-xl font-bold text-foreground">
-                Civic account
+                {t('auth.civicAccount')}
               </h2>
               <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
                 Register as a citizen to file complaints, upload evidence, and track resolution of civic issues.
@@ -302,7 +363,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             </ul>
           </div>
           <p className="text-xs text-muted-foreground mt-8">
-            Already registered?{' '}
+            {t('auth.alreadyRegistered')}{' '}
             <Link to="/login" className="font-bold text-primary hover:underline">
               {t('auth.signIn')}
             </Link>
