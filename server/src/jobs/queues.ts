@@ -4,19 +4,23 @@ import { createBullMQConnection, isRedisConnected } from '../config/redis'
 import {
   processComplaintNotificationJob,
   processEvidenceScreeningJob,
+  processReminderJob,
   type ComplaintNotificationJobData,
   type EvidenceScreeningJobData,
+  type ReminderJobData,
 } from './handlers'
 
 export const QUEUE_NAMES = {
   EVIDENCE_SCREENING: 'evidence-screening',
   COMPLAINT_NOTIFICATIONS: 'complaint-notifications',
+  REMINDERS: 'reminders',
   WORK_ORDER_SLA: 'work-order-sla',
 } as const
 
 let queueConnection: RedisClient | null = null
 let evidenceQueue: Queue<EvidenceScreeningJobData> | null = null
 let notificationQueue: Queue<ComplaintNotificationJobData> | null = null
+let remindersQueue: Queue<ReminderJobData> | null = null
 let slaQueue: Queue<Record<string, never>> | null = null
 
 export const initQueues = async (): Promise<boolean> => {
@@ -45,6 +49,10 @@ export const initQueues = async (): Promise<boolean> => {
     defaultJobOptions,
   })
   notificationQueue = new Queue<ComplaintNotificationJobData>(QUEUE_NAMES.COMPLAINT_NOTIFICATIONS, {
+    connection: queueConnection,
+    defaultJobOptions,
+  })
+  remindersQueue = new Queue<ReminderJobData>(QUEUE_NAMES.REMINDERS, {
     connection: queueConnection,
     defaultJobOptions,
   })
@@ -90,14 +98,33 @@ export const enqueueComplaintNotification = async (
   })
 }
 
+export const getRemindersQueue = (): Queue<ReminderJobData> | null => remindersQueue
+
+export const enqueueReminderJobs = async (
+  data: ReminderJobData,
+): Promise<void> => {
+  if (remindersQueue) {
+    await remindersQueue.add('process-reminder', data)
+    return
+  }
+  setImmediate(() => {
+    void processReminderJob(data).catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('[Fallback] Reminder job error:', err)
+    })
+  })
+}
+
 export const closeQueues = async (): Promise<void> => {
   await Promise.all([
     evidenceQueue?.close(),
     notificationQueue?.close(),
+    remindersQueue?.close(),
     slaQueue?.close(),
   ])
   evidenceQueue = null
   notificationQueue = null
+  remindersQueue = null
   slaQueue = null
 
   if (queueConnection) {

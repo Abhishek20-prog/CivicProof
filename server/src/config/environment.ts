@@ -15,6 +15,15 @@ interface EnvironmentConfig {
   redisUrl: string | null
   apiBaseUrl: string
   jwtSecret: string
+  smtpHost: string | null
+  smtpPort: string | null
+  smtpSecure: string | null
+  smtpUser: string | null
+  smtpPass: string | null
+  smtpFrom: string | null
+  twilioAccountSid: string | null
+  twilioAuthToken: string | null
+  twilioFrom: string | null
 }
 
 const required = (key: string, value: string | undefined): string => {
@@ -37,4 +46,13 @@ export const env: EnvironmentConfig = {
   redisUrl: process.env.REDIS_URL || null,
   apiBaseUrl: required('API_BASE_URL', process.env.API_BASE_URL),
   jwtSecret: required('JWT_SECRET', process.env.JWT_SECRET),
+  smtpHost: process.env.SMTP_HOST || null,
+  smtpPort: process.env.SMTP_PORT || null,
+  smtpSecure: process.env.SMTP_SECURE || null,
+  smtpUser: process.env.SMTP_USER || null,
+  smtpPass: process.env.SMTP_PASS || null,
+  smtpFrom: process.env.SMTP_FROM || null,
+  twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || null,
+  twilioAuthToken: process.env.TWILIO_AUTH_TOKEN || null,
+  twilioFrom: process.env.TWILIO_FROM || null,
 }

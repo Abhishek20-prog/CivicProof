@@ -1,85 +1,65 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   Bell,
   ArrowRight,
-  Clock,
   CheckCircle2,
-  ShieldAlert,
-  ChevronRight,
-  Plus,
+  Trash2,
+  MailOpen,
 } from 'lucide-react'
-import { useComplaints } from '../complaints/hooks'
-import type { ComplaintStatus } from '../complaints/types'
-
-function getStatusPill(status: ComplaintStatus, t: any): { label: string; className: string } {
-  switch (status) {
-    case 'IN_PROGRESS':
-    case 'ASSIGNED':
-      return {
-        label: t('dashboard.inProgress', 'In Progress'),
-        className: 'bg-[#FCE8B2] text-[#8A5A00] dark:bg-[#4A3B18] dark:text-[#F5CF76]',
-      }
-    case 'RESOLVED':
-    case 'CLOSED':
-      return {
-        label: t('dashboard.resolved', 'Resolved'),
-        className: 'bg-[#DCEFD6] text-[#1D5E3A] dark:bg-[#1E3B2B] dark:text-[#8EE0A8]',
-      }
-    case 'PENDING':
-    case 'ACKNOWLEDGED':
-      return {
-        label: t('dashboard.awaitingVerification', 'Awaiting Verification'),
-        className: 'bg-[#DCEBFB] text-[#1E568E] dark:bg-[#1E334A] dark:text-[#8BC3F8]',
-      }
-    case 'REJECTED':
-      return {
-        label: t('evidence.rejected', 'Rejected'),
-        className: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-      }
-    default:
-      return {
-        label: status,
-        className: 'bg-cd-soft-sage text-cd-text',
-      }
-  }
-}
+import {
+  useNotifications,
+  useMarkRead,
+  useMarkAllRead,
+  useDeleteNotification,
+} from '../notifications/hooks'
+import type { Notification } from '../notifications/types'
 
 export const NotificationsPage: React.FC = () => {
   const { t } = useTranslation()
-  const { data, isLoading, error } = useComplaints({ page: 1, limit: 25 })
+  const { data, isLoading, error } = useNotifications({ page: 1, limit: 50 })
+  const markRead = useMarkRead()
+  const markAllRead = useMarkAllRead()
+  const deleteNotification = useDeleteNotification()
 
-  const complaints = data?.complaints ?? []
-  const activeUpdates = useMemo(
-    () =>
-      complaints.filter(
-        (c) => c.status === 'IN_PROGRESS' || c.status === 'ACKNOWLEDGED' || c.status === 'ASSIGNED',
-      ),
-    [complaints],
-  )
+  const notifications = data?.notifications ?? []
+  const unreadCount = data?.unreadCount ?? 0
+  const hasUnread = unreadCount > 0
 
-  const stats = useMemo(() => {
-    const inProgress = complaints.filter(
-      (c) => c.status === 'IN_PROGRESS' || c.status === 'ASSIGNED',
-    ).length
-    const awaiting = complaints.filter(
-      (c) => c.status === 'PENDING' || c.status === 'ACKNOWLEDGED',
-    ).length
-    const resolved = complaints.filter(
-      (c) => c.status === 'RESOLVED' || c.status === 'CLOSED',
-    ).length
-    return {
-      active: activeUpdates.length,
-      inProgress,
-      awaiting,
-      resolved,
+  const handleMarkRead = (id: string) => {
+    markRead.mutate(id)
+  }
+
+  const handleMarkAllRead = () => {
+    markAllRead.mutate()
+  }
+
+  const handleDelete = (id: string) => {
+    deleteNotification.mutate(id)
+  }
+
+  const formatDate = (iso?: string) => {
+    if (!iso) return ''
+    try {
+      return new Date(iso).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    } catch {
+      return iso
     }
-  }, [complaints, activeUpdates.length])
+  }
+
+  const typeLabel = (n: Notification) =>
+    t(`notifications.type.${n.type}`, n.type.replace(/_/g, ' '))
 
   return (
     <div className="space-y-6">
-      {/* Dashboard-Aligned Hero Header */}
+      {/* Hero Header */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#F6F5EC] via-[#F7EFE0] to-[#F3D8BE] dark:from-[#141C17] dark:via-[#1D2A21] dark:to-[#28362B] px-5 sm:px-8 pt-7 pb-8 min-h-[195px] flex items-center">
         <div
           aria-hidden="true"
@@ -98,165 +78,154 @@ export const NotificationsPage: React.FC = () => {
           <div className="space-y-2.5 max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#E8EEDF] dark:bg-[#233228] px-3 py-1 text-xs font-bold text-[#143D2B] dark:text-[#B9D780]">
               <Bell className="h-3.5 w-3.5" />
-              Activity Feed
+              {t('nav.notifications', 'Notifications')}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-cd-text">
-              {t('dashboard.activityFeed', 'Activity Feed')}
+              {t('notifications.title', 'Notifications')}
             </h1>
             <p className="text-sm sm:text-base text-cd-text-muted font-medium leading-relaxed">
-              {t('dashboard.recentActivity', 'Recent Activity')}
+              {t('notifications.empty.heading', 'Your complaint updates, field assignments and status changes will appear here.')}
             </p>
           </div>
 
           <div className="shrink-0 relative z-20">
-            <Link
-              to="/complaints/new"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] text-white dark:text-[#141C17] font-bold text-sm sm:text-base shadow-md transition-all"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t('dashboard.fileNewComplaint', 'File a New Complaint')}</span>
-            </Link>
+            {hasUnread && (
+              <button
+                type="button"
+                onClick={handleMarkAllRead}
+                disabled={markAllRead.isPending}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] dark:bg-[#8DBB3F] dark:hover:bg-[#9CC94D] text-white dark:text-[#141C17] font-bold text-sm sm:text-base shadow-md transition-all disabled:opacity-60"
+              >
+                <MailOpen className="h-4 w-4" />
+                <span>{t('notifications.markAllRead', 'Mark all as read')}</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Four Stat Cards */}
-      {!isLoading && !error && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-[#143D2B] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
-                {stats.active}
-              </div>
-              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                {t('dashboard.activeUpdates', 'Active Updates')}
-              </div>
-            </div>
-          </div>
+      {/* Unread count badge */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2 rounded-full bg-cd-soft-sage/70 dark:bg-cd-surface px-4 py-2 text-sm font-bold text-cd-text">
+          <Bell className="h-4 w-4 text-[#143D2B] dark:text-cd-lime" />
+          <span>{t('notifications.unreadCount', 'Unread notifications')}:</span>
+          <span className="tabular-nums">{unreadCount}</span>
+        </div>
+      </div>
 
-          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-[#E5A93C] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Clock className="w-5 h-5" />
+      {/* Content */}
+      {isLoading ? (
+        <div className="bg-cd-surface rounded-2xl p-10 text-center shadow-sm space-y-3">
+          <div className="mx-auto h-8 w-8 rounded-full border-2 border-cd-soft-sage border-t-cd-sidebar dark:border-t-cd-lime animate-spin" />
+          <p className="text-sm font-medium text-cd-text-muted">
+            {t('notifications.loading', 'Loading notifications...')}
+          </p>
+        </div>
+      ) : error ? (
+        <div className="bg-red-500/10 text-red-700 dark:text-red-300 rounded-2xl p-5 text-sm font-medium">
+          {t('notifications.error', 'Could not load notifications. Please refresh.')}
+        </div>
+      ) : notifications.length === 0 ? (
+        <section
+          aria-label="Empty notifications state"
+          className="relative bg-cd-soft-sage/75 dark:bg-cd-surface rounded-3xl px-6 py-12 sm:py-14 text-center shadow-sm overflow-hidden"
+        >
+          {/* Decorative Corner Accents */}
+          <div
+            aria-hidden="true"
+            className="absolute -top-12 -left-12 w-36 h-36 rounded-full bg-cd-lime/25 pointer-events-none"
+          />
+          <div className="relative z-10 max-w-md mx-auto space-y-5">
+            {/* Custom Bell Icon */}
+            <div className="mx-auto w-28 h-24 rounded-3xl bg-cd-surface flex items-center justify-center shadow-sm">
+              <Bell className="w-12 h-12 text-cd-sage" />
             </div>
-            <div>
-              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
-                {stats.inProgress}
-              </div>
-              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                {t('dashboard.awakeningVerificationShort', 'In Progress')}
-              </div>
+            <div className="space-y-2">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-cd-text">
+                {t('notifications.empty.heading', 'No notifications yet')}
+              </h2>
+              <p className="text-sm text-cd-text-muted leading-relaxed">
+                {t('notifications.empty.body', 'Your new complaint updates, reminders, and field assignments will appear here once they come in.')}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+              <Link
+                to="/complaints"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#143D2B] hover:bg-[#1B523A] text-white dark:bg-[#8DBB3F] dark:text-[#141C17] dark:hover:bg-[#9CC94D] font-bold text-sm shadow-sm transition"
+              >
+                <span>{t('notifications.empty.browse', 'Browse Complaints')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/complaints/new"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-cd-surface hover:bg-cd-beige text-cd-text font-bold text-sm shadow-sm transition"
+              >
+                <span>{t('notifications.empty.fileNew', 'File a New Complaint')}</span>
+              </Link>
             </div>
           </div>
+        </section>
+      ) : (
+        <div className="space-y-3">
+          {notifications.map((n) => (
+            <article
+              key={n.id}
+              className={`rounded-2xl border p-4 sm:p-5 shadow-sm transition-all ${
+                n.read
+                  ? 'bg-cd-surface border-[#E3E6D8] dark:border-cd-border'
+                  : 'bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 border-[#C5DF78] dark:border-cd-lime/40'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#E8EEDF] dark:bg-[#233228] text-[#143D2B] dark:text-[#B9D780] text-[11px] font-bold">
+                      {typeLabel(n)}
+                    </span>
+                    {!n.read && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#C5DF78] text-[#143D2B] text-[10px] font-bold">
+                        {t('notifications.unreadCount', 'Unread')}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-sm sm:text-base font-bold text-cd-text">
+                    {n.title}
+                  </h3>
+                  <p className="text-sm text-cd-text-muted leading-relaxed">
+                    {n.body}
+                  </p>
+                  <p className="text-xs text-cd-text-muted/80">
+                    {formatDate(n.createdAt)}
+                  </p>
+                </div>
 
-          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-[#D25A34] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
-                {stats.awaiting}
+                <div className="flex items-center gap-2 shrink-0">
+                  {!n.read && (
+                    <button
+                      type="button"
+                      onClick={() => handleMarkRead(n.id)}
+                      disabled={markRead.isPending}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cd-bg-secondary dark:bg-cd-elevated hover:bg-cd-soft-sage text-cd-text text-xs font-bold transition disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>{t('notifications.markRead', 'Mark as read')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(n.id)}
+                    disabled={deleteNotification.isPending}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs font-bold transition disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>{t('notifications.delete', 'Delete')}</span>
+                  </button>
+                </div>
               </div>
-              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                Awaiting Verification
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-4 sm:p-5 shadow-[0_2px_10px_rgba(20,61,43,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-[#1E5E3E] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-cd-text tabular-nums leading-tight">
-                {stats.resolved}
-              </div>
-              <div className="text-xs font-semibold text-cd-text-muted leading-snug">
-                Resolved
-              </div>
-            </div>
-          </div>
+            </article>
+          ))}
         </div>
       )}
-
-      {/* Notifications Feed */}
-      <section className="rounded-2xl bg-cd-surface border border-[#E3E6D8] dark:border-cd-border p-5 sm:p-6 shadow-[0_2px_10px_rgba(20,61,43,0.04)] space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-cd-text">Recent Activity</h2>
-          <Link
-            to="/complaints"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#143D2B] dark:text-cd-lime hover:underline"
-          >
-            <span>View All Complaints</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {isLoading ? (
-          <div className="py-10 text-center text-sm text-cd-text-muted">Loading updates...</div>
-        ) : error ? (
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-4 text-sm text-red-700 dark:text-red-300">
-            Could not load complaint updates. Please refresh and try again.
-          </div>
-        ) : activeUpdates.length === 0 ? (
-          <div className="rounded-xl bg-[#F6F5EC] dark:bg-cd-bg-secondary/60 py-10 px-4 text-center space-y-3">
-            <div className="mx-auto w-12 h-12 rounded-full bg-[#E8EEDF] dark:bg-cd-elevated flex items-center justify-center text-[#143D2B] dark:text-cd-lime">
-              <Bell className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-cd-text">You&apos;re all caught up</h3>
-            <p className="text-sm text-cd-text-muted max-w-md mx-auto">
-              New status changes, field assignments, and verification updates on your complaints will appear here.
-            </p>
-            <Link
-              to="/complaints"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#143D2B] text-white text-xs font-bold hover:bg-[#1B523A] transition"
-            >
-              <span>Browse Complaints</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#E3E6D8] dark:divide-cd-border">
-            {activeUpdates.map((c) => {
-              const pill = getStatusPill(c.status, t)
-              return (
-                <Link
-                  key={c.id}
-                  to={`/complaints/${c.id}`}
-                  className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-4 hover:bg-[#F6F5EC] dark:hover:bg-cd-bg-secondary/50 -mx-2 px-2 rounded-xl transition"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-[#E8EEDF] dark:bg-cd-elevated flex items-center justify-center text-[#143D2B] dark:text-cd-lime shrink-0">
-                      <Bell className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-cd-text truncate">{c.description}</p>
-                      <p className="text-xs text-cd-text-muted truncate">
-                        #{c.id.slice(0, 8)} •{' '}
-                        {c.updatedAt
-                          ? `Updated ${new Date(c.updatedAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })}`
-                          : 'Active complaint'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${pill.className}`}>
-                      {pill.label}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-cd-text-muted" />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        )}
-      </section>
     </div>
   )
 }

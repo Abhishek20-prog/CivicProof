@@ -13,6 +13,7 @@ import { Department } from '../departments/departments.model'
 import { DepartmentCategory } from '../departments/departments.model'
 import { AppError } from '../../middleware/error.middleware'
 import { enqueueComplaintNotification } from '../../jobs/queues'
+import { scheduleReminderJobs } from '../../jobs/reminders'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_LIMIT = 20
@@ -71,6 +72,8 @@ export class ComplaintService {
       event: 'COMPLAINT_CREATED',
       status: complaint.status,
     })
+
+    void scheduleReminderJobs(String(complaint._id), citizenId, (complaint as any).createdAt ?? new Date())
 
     return complaint
   }

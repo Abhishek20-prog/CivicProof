@@ -372,6 +372,36 @@ export const dashboard = {
   next: 'Next',
 }
 
+export const notifications = {
+  title: 'Notifications',
+  empty: {
+    heading: 'No notifications yet',
+    body: 'Your new complaint updates, reminders, and field assignments will appear here once they come in.',
+    browse: 'Browse Complaints',
+    fileNew: 'File a New Complaint',
+  },
+  unreadCount: 'Unread notifications',
+  markRead: 'Mark as read',
+  markAllRead: 'Mark all as read',
+  delete: 'Delete',
+  deleteConfirm: 'Delete this notification?',
+  type: {
+    COMPLAINT_CREATED: 'Complaint created',
+    COMPLAINT_STATUS_UPDATED: 'Complaint status updated',
+    REMINDER_10H: 'Reminder (10 hours)',
+    REMINDER_16H: 'Reminder (16 hours)',
+    REMINDER_21H: 'Reminder (21 hours)',
+    REMINDER_24H: 'Reminder (24 hours)',
+    REMINDER_29H: 'Reminder (29 hours)',
+    WORK_ORDER_OVERDUE: 'Work order overdue',
+  },
+  loading: 'Loading notifications...',
+  error: 'Could not load notifications. Please refresh.',
+  deleted: 'Notification deleted.',
+  markedRead: 'Marked as read.',
+  markedAllRead: 'All notifications marked as read.',
+}
+
 export default {
   common,
   nav,
@@ -384,6 +414,7 @@ export default {
   auth,
   landing,
   dashboard,
+  notifications,
   settings,
   profile,
 }

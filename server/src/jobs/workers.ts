@@ -7,13 +7,16 @@ import {
   processComplaintNotificationJob,
   processEvidenceScreeningJob,
   processOverdueWorkOrdersJob,
+  processReminderJob,
   type ComplaintNotificationJobData,
   type EvidenceScreeningJobData,
+  type ReminderJobData,
 } from './handlers'
 
 let workerConnection: RedisClient | null = null
 let evidenceWorker: Worker<EvidenceScreeningJobData> | null = null
 let notificationWorker: Worker<ComplaintNotificationJobData> | null = null
+let remindersWorker: Worker<ReminderJobData> | null = null
 let slaWorker: Worker<Record<string, never>> | null = null
 let fallbackInterval: ReturnType<typeof setInterval> | null = null
 
@@ -35,6 +38,12 @@ export const startWorkers = async (): Promise<void> => {
         { connection: workerConnection },
       )
 
+      remindersWorker = new Worker<ReminderJobData>(
+        QUEUE_NAMES.REMINDERS,
+        async (job) => processReminderJob(job.data),
+        { connection: workerConnection },
+      )
+
       slaWorker = new Worker<Record<string, never>>(
         QUEUE_NAMES.WORK_ORDER_SLA,
         async () => processOverdueWorkOrdersJob(),
@@ -51,7 +60,7 @@ export const startWorkers = async (): Promise<void> => {
       }
 
       // eslint-disable-next-line no-console
-      console.log('BullMQ background workers started (evidence screening, notifications, SLA)')
+      console.log('BullMQ background workers started (evidence screening, notifications, reminders, SLA)')
       return
     }
   }
@@ -75,10 +84,12 @@ export const stopWorkers = async (): Promise<void> => {
   await Promise.all([
     evidenceWorker?.close(),
     notificationWorker?.close(),
+    remindersWorker?.close(),
     slaWorker?.close(),
   ])
   evidenceWorker = null
   notificationWorker = null
+  remindersWorker = null
   slaWorker = null
 
   if (workerConnection) {

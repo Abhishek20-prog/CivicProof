@@ -376,6 +376,36 @@ export const dashboard = {
   next: 'आगे',
 }
 
+export const notifications = {
+  title: 'सूचनाएं',
+  empty: {
+    heading: 'अभी कोई सूचना नहीं',
+    body: 'आपकी नई शिकायत अपडेट, रिमाइंडर और फील्ड असाइनमेंट यहाँ आने पर दिखाई देंगे।',
+    browse: 'शिकायतें ब्राउज़ करें',
+    fileNew: 'नई शिकायत दर्ज करें',
+  },
+  unreadCount: 'अपढ़ सूचनाएँ',
+  markRead: 'पढ़ा हुआ चिह्नित करें',
+  markAllRead: 'सभी को पढ़ा हुआ चिह्नित करें',
+  delete: 'हटाएँ',
+  deleteConfirm: 'क्या आप इस सूचना को हटाना चाहते हैं?',
+  type: {
+    COMPLAINT_CREATED: 'शिकायत दर्ज की गई',
+    COMPLAINT_STATUS_UPDATED: 'शिकायत स्थिति अद्यतन की गई',
+    REMINDER_10H: 'रिमाइंडर (10 घंटे)',
+    REMINDER_16H: 'रिमाइंडर (16 घंटे)',
+    REMINDER_21H: 'रिमाइंडर (21 घंटे)',
+    REMINDER_24H: 'रिमाइंडर (24 घंटे)',
+    REMINDER_29H: 'रिमाइंडर (29 घंटे)',
+    WORK_ORDER_OVERDUE: 'कार्य आदेश ओवरड्यू',
+  },
+  loading: 'सूचनाएं लोड हो रही हैं...',
+  error: 'सूचनाएं लोड नहीं की जा सकीं। कृपया रीफ्रेश करें।',
+  deleted: 'सूचना हटा दी गई।',
+  markedRead: 'पढ़ा हुआ चिह्नित कर दिया गया।',
+  markedAllRead: 'सभी सूचनाएं पढ़ी हुई चिह्नित कर दी गई हैं।',
+}
+
 export default {
   common,
   nav,
@@ -388,6 +418,7 @@ export default {
   auth,
   landing,
   dashboard,
+  notifications,
   settings,
   profile,
 }
