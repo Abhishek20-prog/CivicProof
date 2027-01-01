@@ -173,9 +173,9 @@ describe('complaint service (mocked)', () => {
   it('rejects duplicate complaint from same citizen with same description', async () => {
     findByIdMock.mockResolvedValue({ _id: mockDepartmentId })
     findByIdMock.mockResolvedValueOnce({ _id: mockCategoryId })
-    findOneMock.mockResolvedValue({
-      _id: '000000000000000000000099',
-    })
+    countDocumentsMock.mockResolvedValueOnce(0) // daily rate limit check
+    countDocumentsMock.mockResolvedValueOnce(1) // identical submission check
+    findOneMock.mockResolvedValue(null)
 
     const { complaintService } = await import('./complaints.service')
 

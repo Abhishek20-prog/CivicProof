@@ -7,11 +7,10 @@ import {
 
 const router = Router()
 
-// Public read routes
-router.get('/', workOrderController.getWorkOrders)
-router.get('/:id', workOrderController.getWorkOrderById)
-
 // Operational routes (SUPERVISOR, AUTHORITY, HIGHER_AUTHORITY)
+router.get('/', verifyFirebaseToken, workOrderController.getWorkOrders)
+router.get('/:id', verifyFirebaseToken, workOrderController.getWorkOrderById)
+
 router.post(
   '/',
   verifyFirebaseToken,

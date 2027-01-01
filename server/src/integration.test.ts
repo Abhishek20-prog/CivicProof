@@ -243,8 +243,8 @@ describe('Integration — Complaints module', () => {
     expect(res.status).toBe(400)
   })
 
-  it('should list complaints (public route)', async () => {
-    const res = await request(app).get('/api/complaints')
+  it('should list complaints (authenticated route)', async () => {
+    const res = await request(app).get('/api/complaints').set(authHeaders('higher-auth-token'))
     expect(res.status).toBe(200)
     expect(res.body.success).toBe(true)
   })
@@ -309,8 +309,8 @@ describe('Integration — Assignments module', () => {
     expect(res.status).toBe(401)
   })
 
-  it('should list assignments (public route)', async () => {
-    const res = await request(app).get('/api/assignments')
+  it('should list assignments (authenticated route)', async () => {
+    const res = await request(app).get('/api/assignments').set(authHeaders('higher-auth-token'))
     expect(res.status).toBe(200)
     expect(res.body.success).toBe(true)
   })
@@ -397,8 +397,8 @@ describe('Integration — Work orders module', () => {
     expect(res.status).toBe(401)
   })
 
-  it('should list work orders (public route)', async () => {
-    const res = await request(app).get('/api/work-orders')
+  it('should list work orders (authenticated route)', async () => {
+    const res = await request(app).get('/api/work-orders').set(authHeaders('higher-auth-token'))
     expect(res.status).toBe(200)
     expect(res.body.success).toBe(true)
   })

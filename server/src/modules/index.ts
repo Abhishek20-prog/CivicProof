@@ -8,7 +8,8 @@ import workOrdersRouter from './work-orders/work-orders.routes'
 import evidenceRouter from './evidence/evidence.routes'
 import verificationRouter from './verification/verification.routes'
 import notificationsRouter from './notifications/notifications.routes'
-
+import rieRouter from './rie/rie.routes'
+import feedbackRouter from './feedback/feedback.routes'
 export const moduleRouters = [
   { path: '/auth', router: authRouter },
   { path: '/users', router: usersRouter },
@@ -20,6 +21,21 @@ export const moduleRouters = [
   { path: '/evidence', router: evidenceRouter },
   { path: '/verification', router: verificationRouter },
   { path: '/notifications', router: notificationsRouter },
+  { path: '/rie', router: rieRouter },
+  { path: '/feedback', router: feedbackRouter },
 ]
 
-export { authRouter, usersRouter, departmentsRouter, complaintsRouter, authorityRouter, assignmentsRouter, workOrdersRouter, evidenceRouter, verificationRouter, notificationsRouter }
+export {
+  authRouter,
+  usersRouter,
+  departmentsRouter,
+  complaintsRouter,
+  authorityRouter,
+  assignmentsRouter,
+  workOrdersRouter,
+  evidenceRouter,
+  verificationRouter,
+  notificationsRouter,
+  rieRouter,
+  feedbackRouter,
+}

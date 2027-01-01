@@ -7,9 +7,9 @@ import {
 
 const router = Router()
 
-// Public read routes
-router.get('/', complaintController.getComplaints)
-router.get('/:id', complaintController.getComplaintById)
+// Public read routes (authenticated users see scoped complaints)
+router.get('/', verifyFirebaseToken, complaintController.getComplaints)
+router.get('/:id', verifyFirebaseToken, complaintController.getComplaintById)
 
 // Citizen submit complaint (authenticated)
 router.post(

@@ -60,7 +60,7 @@ export class ComplaintController {
   }
 
   async getComplaints(
-    req: Request,
+    req: AuthenticatedRequest,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
@@ -73,7 +73,16 @@ export class ComplaintController {
       }
 
       const filters = parsed.data ?? {}
-      const result = await complaintService.getComplaints(filters)
+      const user = req.user
+      const context = user
+        ? {
+            userId: user._id.toString(),
+            role: user.role,
+            departmentId: (user as unknown as { departmentId?: { toString(): string } }).departmentId?.toString() ?? null,
+          }
+        : undefined
+
+      const result = await complaintService.getComplaints(filters, context)
 
       res.status(200).json({
         success: true,
@@ -151,10 +160,19 @@ export class ComplaintController {
       }
 
       const updatedBy = req.user?._id?.toString() ?? 'system'
+      const context = req.user
+        ? {
+            userId: req.user._id.toString(),
+            role: req.user.role,
+            departmentId: (req.user as any).departmentId?.toString() ?? null,
+          }
+        : undefined
+
       const complaint = await complaintService.updateComplaint(
         parsed.data.id,
         bodyParsed.data,
         updatedBy,
+        context,
       )
 
       if (!complaint) {

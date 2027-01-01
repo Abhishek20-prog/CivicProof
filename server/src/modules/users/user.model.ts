@@ -52,6 +52,11 @@ const userSchema = new Schema<IUserDocument>(
       phoneNumber: { type: String, trim: true },
       photoURL: { type: String },
     },
+    departmentId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Department',
+      default: null,
+    },
   },
   { timestamps: true },
 )

@@ -20,9 +20,11 @@ export interface IUser {
   role: UserRole
   accountStatus: AccountStatus
   profile: UserProfile
+  departmentId?: string | null // Links user to a specific department for scoping
   createdAt: Date
   updatedAt: Date
 }
+
 
 export const CITIZEN_ROLE: UserRole = 'CITIZEN'
 export const ALL_ROLES: UserRole[] = [

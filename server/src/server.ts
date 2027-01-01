@@ -5,6 +5,7 @@ import { initializeFirebase } from './config/firebase'
 import { connectRedis, disconnectRedis } from './config/redis'
 import { closeQueues, initQueues } from './jobs/queues'
 import { startWorkers, stopWorkers } from './jobs/workers'
+import { seedDepartments } from './seeds/departments.seed'
 
 const app = createApp()
 
@@ -14,6 +15,7 @@ const startServer = async (): Promise<void> => {
   try {
     initializeFirebase()
     await connectDatabase()
+    await seedDepartments()
     await connectRedis()
     await initQueues()
     await startWorkers()

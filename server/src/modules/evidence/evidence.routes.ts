@@ -34,7 +34,7 @@ router.put(
   evidenceController.runPrivacyScreening,
 )
 
-// Delete evidence (authenticated)
+// Delete evidence (owner or AUTHORITY / HIGHER_AUTHORITY)
 router.delete(
   '/:id',
   verifyFirebaseToken,

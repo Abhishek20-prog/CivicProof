@@ -7,11 +7,10 @@ import {
 
 const router = Router()
 
-// Public read routes
-router.get('/', assignmentController.getAssignments)
-router.get('/:id', assignmentController.getAssignmentById)
-
 // Operational routes (SUPERVISOR, AUTHORITY, HIGHER_AUTHORITY)
+router.get('/', verifyFirebaseToken, assignmentController.getAssignments)
+router.get('/:id', verifyFirebaseToken, assignmentController.getAssignmentById)
+
 router.post(
   '/',
   verifyFirebaseToken,
