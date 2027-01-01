@@ -12,7 +12,7 @@ import {
 import { useDepartments, useCategories, useCreateComplaint } from './hooks'
 import { evidenceApi } from '../evidence/api'
 import type { ComplaintSeverity, ComplaintLocation } from './types'
-import LocationPicker from '../../components/common/location-picker/LocationPicker'
+import { LocationPicker } from '../../components/common/location-picker/LocationPicker'
 
 export const ComplaintForm: React.FC = () => {
   const navigate = useNavigate()
@@ -79,12 +79,9 @@ export const ComplaintForm: React.FC = () => {
         }
       }
     } else if (address.trim()) {
-      // Default location coordinates if address provided without coords
-      location = {
-        type: 'Point',
-        coordinates: [0, 0],
-        address: address.trim(),
-      }
+      // Require real coordinates; do not send an invalid (0,0) point
+      setErrorMsg('Please select the exact location on the map to continue.')
+      return
     }
 
     try {
@@ -141,7 +138,7 @@ export const ComplaintForm: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-border bg-cd-surface p-5 shadow-sm sm:p-6"
+        className="rounded-3xl border border-cd-border bg-cd-surface p-5 shadow-sm sm:p-6 dark:bg-cd-surface dark:border-cd-border"
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField label="Department" htmlFor="cf-department" required>

@@ -1,273 +1,212 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet'
-import L from 'leaflet'
+import React, { useCallback, useRef, useState } from 'react'
+import { MapContainer, TileLayer } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { Crosshair, Check } from 'lucide-react'
 import { Button } from '../../ui/Button'
 import { Input } from '../../ui/Input'
+import { LocationSearch } from './LocationSearch'
+import { LocationMarker, MapClickHandler, MapRecenter } from './LocationMarker'
+import {
+  GEOCODING_API_BASE,
+  MAP_TILE_ATTRIBUTION,
+  MAP_TILE_URL,
+  type LocationPickerProps,
+  type LocationSource,
+  type NominatimResult,
+} from './location-picker.types'
 
-export interface LocationValue {
-  lat: number
-  lng: number
-  address?: string
-}
+const reverseCache = new Map<
+  string,
+  { address: string; city?: string; state?: string }
+>()
 
-export interface LocationPickerProps {
-  initialLocation?: LocationValue | null
-  onConfirm: (value: LocationValue) => void
-  onCancel: () => void
-}
+async function reverseGeocode(
+  lat: number,
+  lng: number,
+): Promise<{ address: string; city?: string; state?: string }> {
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`
+  if (reverseCache.has(key)) return reverseCache.get(key)!
 
-// Fix default marker icon for bundlers
-const defaultIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-})
-
-interface NominatimResult {
-  place_id: number
-  lat: string
-  lon: string
-  display_name: string
-}
-
-const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search'
-const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse'
-
-const cache = new Map<string, NominatimResult[]>()
-
-async function searchPlaces(query: string): Promise<NominatimResult[]> {
-  const key = query.trim().toLowerCase()
-  if (cache.has(key)) return cache.get(key)!
-  const res = await fetch(
-    `${NOMINATIM_SEARCH_URL}?q=${encodeURIComponent(query)}&format=json&limit=5`,
-    {
-      headers: { 'Accept-Language': 'en' },
-    },
-  )
-  if (!res.ok) throw new Error('Nominatim search failed')
-  const data: NominatimResult[] = await res.json()
-  cache.set(key, data)
-  return data
-}
-
-async function reverseGeocode(lat: number, lng: number): Promise<string> {
-  const res = await fetch(
-    `${NOMINATIM_REVERSE_URL}?lat=${lat}&lon=${lng}&format=json`,
-  )
-  if (!res.ok) return ''
-  const data = await res.json()
-  return data?.display_name || ''
-}
-
-// Component that captures click events on the map
-const ClickHandler: React.FC<{ onPick: (lat: number, lng: number) => void }> = ({ onPick }) => {
-  useMapEvents({
-    click(e) {
-      onPick(e.latlng.lat, e.latlng.lng)
-    },
-  })
-  return null
-}
-
-// Component that recenters the map when center changes
-const Recenter: React.FC<{ center: [number, number] }> = ({ center }) => {
-  const map = useMap()
-  useEffect(() => {
-    map.setView(center)
-  }, [center, map])
-  return null
+  try {
+    const res = await fetch(
+      `${GEOCODING_API_BASE}/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,
+      { headers: { 'Accept-Language': 'en' } },
+    )
+    if (!res.ok) return { address: '' }
+    const data = await res.json()
+    const result = {
+      address: data?.display_name || '',
+      city: data?.address?.city || data?.address?.town || data?.address?.village || undefined,
+      state: data?.address?.state || undefined,
+    }
+    reverseCache.set(key, result)
+    return result
+  } catch {
+    return { address: '' }
+  }
 }
 
 export const LocationPicker: React.FC<LocationPickerProps> = ({
   initialLocation,
   onConfirm,
   onCancel,
+  confirmLabel = 'Confirm location',
 }) => {
   const [position, setPosition] = useState<[number, number]>(
-    initialLocation ? [initialLocation.lat, initialLocation.lng] : [20.5937, 78.9629],
+    initialLocation ? [initialLocation.lat, initialLocation.lng] : [28.6139, 77.209],
   )
   const [address, setAddress] = useState(initialLocation?.address || '')
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<NominatimResult[]>([])
-  const [searching, setSearching] = useState(false)
+  const [city, setCity] = useState<string | undefined>(initialLocation?.city)
+  const [stateName, setStateName] = useState<string | undefined>(initialLocation?.state)
+  const [source, setSource] = useState<LocationSource>(initialLocation?.source || 'MANUAL')
+  const [accuracy, setAccuracy] = useState<number | undefined>(initialLocation?.accuracy)
   const [locating, setLocating] = useState(false)
-  const [geoError, setGeoError] = useState('')
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastSearchRef = useRef(0)
+  const [geoMessage, setGeoMessage] = useState('')
+  const lastReverseRef = useRef(0)
 
-  const handlePick = useCallback(async (lat: number, lng: number) => {
-    setPosition([lat, lng])
-    const addr = await reverseGeocode(lat, lng)
-    if (addr) setAddress(addr)
-  }, [])
+  const handlePick = useCallback(
+    async (lat: number, lng: number, nextSource: LocationSource = 'MANUAL', nextAccuracy?: number) => {
+      setPosition([lat, lng])
+      setSource(nextSource)
+      setAccuracy(nextAccuracy)
+      setGeoMessage('')
 
-  const handleSearch = useCallback((q: string) => {
-    setQuery(q)
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (!q.trim()) {
-      setResults([])
-      return
-    }
-    debounceRef.current = setTimeout(async () => {
       const now = Date.now()
-      const elapsed = now - lastSearchRef.current
-      if (elapsed < 1000) {
-        await new Promise((r) => setTimeout(r, 1000 - elapsed))
+      if (now - lastReverseRef.current < 800) {
+        return
       }
-      lastSearchRef.current = Date.now()
-      setSearching(true)
-      try {
-        const data = await searchPlaces(q)
-        setResults(data)
-      } catch {
-        setResults([])
-      } finally {
-        setSearching(false)
+      lastReverseRef.current = now
+
+      const info = await reverseGeocode(lat, lng)
+      if (info.address) {
+        setAddress(info.address)
+        setCity(info.city)
+        setStateName(info.state)
       }
-    }, 400)
+    },
+    [],
+  )
+
+  const handleSelectSearch = useCallback((result: NominatimResult) => {
+    const lat = parseFloat(result.lat)
+    const lng = parseFloat(result.lon)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
+    setPosition([lat, lng])
+    setAddress(result.display_name)
+    setCity(result.address?.city || result.address?.town || result.address?.village)
+    setStateName(result.address?.state)
+    setSource('MANUAL')
+    setAccuracy(undefined)
+    setGeoMessage('')
   }, [])
 
   const handleUseCurrentLocation = useCallback(() => {
-    setGeoError('')
+    setGeoMessage('')
     if (!navigator.geolocation) {
-      setGeoError('Geolocation is not supported by this browser.')
+      setGeoMessage('Geolocation is not supported by this browser.')
       return
     }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const { latitude, longitude } = pos.coords
-        await handlePick(latitude, longitude)
+        const { latitude, longitude, accuracy: acc } = pos.coords
+        await handlePick(latitude, longitude, 'GPS', Number.isFinite(acc) ? acc : undefined)
         setLocating(false)
       },
       (err) => {
         setLocating(false)
-        setGeoError(
+        setGeoMessage(
           err.code === err.PERMISSION_DENIED
-            ? 'Location permission denied.'
-            : 'Unable to retrieve current location.',
+            ? 'Location permission denied. You can click the map or search an address instead.'
+            : 'Unable to retrieve your current location.',
         )
       },
       { enableHighAccuracy: true, timeout: 10000 },
     )
   }, [handlePick])
 
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [])
-
   return (
-    <div className="space-y-3">
-      <div className="flex gap-2">
-        <Input
-          type="text"
-          value={query}
-          onChange={(e) => handleSearch(e.target.value)}
-          placeholder="Search address or place..."
-          aria-label="Search location"
-        />
+    <div className="space-y-3 rounded-2xl border border-[#E3E6D8] dark:border-cd-border bg-cd-surface p-4 shadow-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+        <LocationSearch onSelect={handleSelectSearch} />
         <Button
           type="button"
           variant="secondary"
           onClick={handleUseCurrentLocation}
           disabled={locating}
+          className="shrink-0"
         >
-          {locating ? 'Locating...' : 'Use current location'}
+          <Crosshair className="h-4 w-4" aria-hidden="true" />
+          {locating ? 'Locating…' : 'Use current location'}
         </Button>
       </div>
 
-      {searching && (
-        <p className="text-xs text-muted-foreground">Searching...</p>
+      {geoMessage && (
+        <p className="text-xs font-medium text-badge-danger-fg">{geoMessage}</p>
       )}
 
-      {results.length > 0 && (
-        <ul className="max-h-40 overflow-y-auto rounded-xl border border-border bg-card">
-          {results.map((r) => (
-            <li key={r.place_id}>
-              <button
-                type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                onClick={async () => {
-                  const lat = parseFloat(r.lat)
-                  const lng = parseFloat(r.lon)
-                  setPosition([lat, lng])
-                  setAddress(r.display_name)
-                  setResults([])
-                  setQuery(r.display_name)
-                }}
-              >
-                {r.display_name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {geoError && (
-        <p className="text-xs text-destructive">{geoError}</p>
-      )}
-
-      <div className="overflow-hidden rounded-xl border border-border">
+      <div className="overflow-hidden rounded-xl border border-[#E3E6D8] dark:border-cd-border">
         <MapContainer
           center={position}
-          zoom={13}
-          style={{ height: '320px', width: '100%' }}
+          zoom={14}
+          style={{ height: '300px', width: '100%' }}
           scrollWheelZoom
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <Recenter center={position} />
-          <ClickHandler onPick={handlePick} />
-          <Marker
+          <TileLayer attribution={MAP_TILE_ATTRIBUTION} url={MAP_TILE_URL} />
+          <MapRecenter center={position} />
+          <MapClickHandler onPick={(lat, lng) => void handlePick(lat, lng, 'MANUAL')} />
+          <LocationMarker
             position={position}
-            icon={defaultIcon}
             draggable
-            eventHandlers={{
-              dragend: (e) => {
-                const m = e.target as L.Marker
-                const p = m.getLatLng()
-                handlePick(p.lat, p.lng)
-              },
-            }}
+            onDragEnd={(lat, lng) => void handlePick(lat, lng, 'MANUAL')}
           />
         </MapContainer>
       </div>
 
-      <div>
-        <label className="text-sm font-medium">Selected address</label>
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-cd-text-muted">
+          <label htmlFor="lp-selected-address" className="font-semibold text-cd-text">
+            Selected address
+          </label>
+          <span className="font-mono">
+            {position[0].toFixed(6)}, {position[1].toFixed(6)}
+            {source === 'GPS' ? ' • GPS' : ' • Manual'}
+            {typeof accuracy === 'number' ? ` (±${Math.round(accuracy)}m)` : ''}
+          </span>
+        </div>
         <Input
+          id="lp-selected-address"
           type="text"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          placeholder="Address (editable)"
+          placeholder="Click the map, drag the pin, or type an address..."
         />
       </div>
 
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel}>
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <Button type="button" variant="secondary" size="sm" onClick={onCancel}>
           Cancel
         </Button>
         <Button
           type="button"
           variant="primary"
+          size="sm"
           onClick={() =>
-            onConfirm({ lat: position[0], lng: position[1], address: address.trim() || undefined })
+            onConfirm({
+              lat: position[0],
+              lng: position[1],
+              address: address.trim() || undefined,
+              city,
+              state: stateName,
+              source,
+              accuracy,
+            })
           }
         >
-          Confirm location
+          <Check className="h-4 w-4" aria-hidden="true" />
+          {confirmLabel}
         </Button>
       </div>
     </div>
   )
 }
-
-export default LocationPicker

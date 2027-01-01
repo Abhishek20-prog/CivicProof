@@ -10,7 +10,7 @@ import {
 } from '../../components'
 import { useUploadEvidence } from './hooks'
 import { evidenceApi } from './api'
-import LocationPicker from '../../components/common/location-picker/LocationPicker'
+import { LocationPicker } from '../../components/common/location-picker/LocationPicker'
 
 const MIME_OPTIONS = [
   'image/jpeg',

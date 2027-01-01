@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   FileText,
-  MapPin,
   RotateCcw,
   Save,
   Send,
@@ -20,6 +19,7 @@ import {
   Select,
   Textarea,
 } from '../../components'
+import { LocationDetails } from '../../components/common/location-picker/LocationDetails'
 import { useComplaint, useUpdateComplaint, useMarkAsDuplicate } from './hooks'
 import type { ComplaintStatus, ComplaintSeverity } from './types'
 
@@ -160,7 +160,7 @@ export const ComplaintDetail: React.FC = () => {
           onClick={() => setIsEditing((prev) => !prev)}
         >
           {isEditing ? <Save className="h-4 w-4" aria-hidden="true" /> : <FileText className="h-4 w-4" aria-hidden="true" />}
-          {isEditing ? 'Cancel Edit' : 'Admin Actions'}
+          {isEditing ? 'Cancel Edit' : 'Edit Complaint'}
         </Button>
       </div>
 
@@ -317,18 +317,12 @@ export const ComplaintDetail: React.FC = () => {
               <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-cd-text">{complaint.description}</p>
             </div>
 
-            {complaint.location && (
-              <div>
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cd-text-muted">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  Location
-                </h3>
-                <p className="mt-1.5 text-sm text-cd-text">
-                  {complaint.location.address || 'Coordinates provided'} (
-                  {complaint.location.coordinates[1]}, {complaint.location.coordinates[0]})
-                </p>
-              </div>
-            )}
+            <LocationDetails
+              location={complaint.location ?? null}
+              city={null}
+              state={null}
+              compact
+            />
 
             {complaint.duplicateOf && (
               <div className="rounded-2xl border border-badge-warn-bg bg-badge-warn-bg/60 p-4">
