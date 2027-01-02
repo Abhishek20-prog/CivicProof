@@ -30,6 +30,7 @@ import { SupervisorDashboardPage } from '../features/dashboard/SupervisorDashboa
 import { AuthorityDashboardPage } from '../features/dashboard/AuthorityDashboardPage'
 import { VerificationForm } from '../features/verification/VerificationForm'
 import { VerificationStatusPage } from '../features/verification/VerificationStatusPage'
+import { FeedbackPage } from '../features/feedback/FeedbackPage'
 
 
 import { LandingPage } from '../pages/LandingPage'
@@ -108,6 +109,10 @@ const router = createBrowserRouter([
           {
             path: 'notifications',
             element: <NotificationsPage />,
+          },
+          {
+            path: 'feedback',
+            element: <FeedbackPage />,
           },
           {
             path: 'profile',
