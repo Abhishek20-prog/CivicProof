@@ -43,7 +43,7 @@ export class VerificationService {
   }
 
   async getMyApplication(userId: string): Promise<IVerificationApplication | null> {
-    return VerificationApplication.findOne({ userId: new Types.ObjectId(userId) }).lean()
+    return VerificationApplication.findOne({ userId: new Types.ObjectId(userId) })
   }
 
   async upsertApplication(
