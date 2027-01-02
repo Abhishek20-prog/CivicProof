@@ -12,6 +12,7 @@ import {
   Settings,
   ChevronDown,
   Globe,
+  Trophy,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../stores/auth'
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'nav.dashboard', fallback: 'Dashboard', icon: Home },
   { to: '/complaints', label: 'nav.complaints', fallback: 'Complaints', icon: FileText },
   { to: '/evidence', label: 'nav.evidence', fallback: 'Evidence', icon: ImageIcon },
+  { to: '/civiccred', label: 'nav.civCred', fallback: 'CivicCred', icon: Trophy },
   { to: '/notifications', label: 'nav.notifications', fallback: 'Notifications', icon: Bell, hasBadge: true },
   { to: '/profile', label: 'nav.profile', fallback: 'Profile', icon: UserIcon },
   { to: '/settings', label: 'nav.settings', fallback: 'Settings', icon: Settings },

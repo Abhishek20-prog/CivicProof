@@ -12,6 +12,7 @@ import {
   User as UserIcon,
   Settings,
   Globe,
+  Trophy,
 } from 'lucide-react'
 import { useAuthStore } from '../stores/auth'
 import type { UserRole } from '../stores/auth'
@@ -20,6 +21,7 @@ import { BrandLogo, ThemeToggleCompact } from '../components'
 const NAV_ITEMS = [
   { to: '/work-orders', label: 'nav.workOrders', fallback: 'Work Orders', icon: ClipboardList },
   { to: '/assignments', label: 'nav.assignments', fallback: 'Assignments', icon: Users },
+  { to: '/civiccred', label: 'nav.civCred', fallback: 'CivicCred', icon: Trophy },
   { to: '/profile', label: 'nav.profile', fallback: 'Profile', icon: UserIcon },
   { to: '/settings', label: 'nav.settings', fallback: 'Settings', icon: Settings },
 ]
