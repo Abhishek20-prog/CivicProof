@@ -33,6 +33,7 @@ import { VerificationStatusPage } from '../features/verification/VerificationSta
 import { FeedbackPage } from '../features/feedback/FeedbackPage'
 import { EscalationsPage } from '../features/escalations/EscalationsPage'
 import { CivicCredPage } from '../features/civiccred/CivicCredPage'
+import { SurveysPage } from '../features/surveys/SurveysPage'
 
 
 import { LandingPage } from '../pages/LandingPage'
@@ -123,6 +124,10 @@ const router = createBrowserRouter([
           {
             path: 'civiccred',
             element: <CivicCredPage />,
+          },
+          {
+            path: 'surveys',
+            element: <SurveysPage />,
           },
           {
             path: 'profile',

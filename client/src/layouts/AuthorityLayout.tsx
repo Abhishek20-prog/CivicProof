@@ -13,6 +13,7 @@ import {
   Settings,
   Globe,
   Trophy,
+  ClipboardList,
 } from 'lucide-react'
 import { useAuthStore } from '../stores/auth'
 import type { UserRole } from '../stores/auth'
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/authority', label: 'nav.authority', fallback: 'Authority', icon: Building },
   { to: '/departments', label: 'nav.departments', fallback: 'Departments', icon: Building2 },
   { to: '/civiccred', label: 'nav.civCred', fallback: 'CivicCred', icon: Trophy },
+  { to: '/surveys', label: 'nav.surveys', fallback: 'Surveys', icon: ClipboardList },
   { to: '/profile', label: 'nav.profile', fallback: 'Profile', icon: UserIcon },
   { to: '/settings', label: 'nav.settings', fallback: 'Settings', icon: Settings },
 ]
