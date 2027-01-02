@@ -139,7 +139,7 @@ export interface UploadSignatureResponse {
 
 export const verificationApi = {
   getUploadSignature: async (): Promise<UploadSignatureResponse> => {
-    return apiClient.get<UploadSignatureResponse>('/verification/upload-signature')
+    return apiClient.post<UploadSignatureResponse>('/verification/upload-signature')
   },
 
   getMyApplication: async (): Promise<VerificationApplication> => {
