@@ -10,6 +10,7 @@ import verificationRouter from './verification/verification.routes'
 import notificationsRouter from './notifications/notifications.routes'
 import rieRouter from './rie/rie.routes'
 import feedbackRouter from './feedback/feedback.routes'
+import escalationRouter from './escalations/escalations.routes'
 export const moduleRouters = [
   { path: '/auth', router: authRouter },
   { path: '/users', router: usersRouter },
@@ -23,6 +24,7 @@ export const moduleRouters = [
   { path: '/notifications', router: notificationsRouter },
   { path: '/rie', router: rieRouter },
   { path: '/feedback', router: feedbackRouter },
+  { path: '/escalations', router: escalationRouter },
 ]
 
 export {
@@ -38,4 +40,5 @@ export {
   notificationsRouter,
   rieRouter,
   feedbackRouter,
+  escalationRouter,
 }

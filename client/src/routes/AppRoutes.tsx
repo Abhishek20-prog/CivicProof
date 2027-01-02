@@ -31,6 +31,7 @@ import { AuthorityDashboardPage } from '../features/dashboard/AuthorityDashboard
 import { VerificationForm } from '../features/verification/VerificationForm'
 import { VerificationStatusPage } from '../features/verification/VerificationStatusPage'
 import { FeedbackPage } from '../features/feedback/FeedbackPage'
+import { EscalationsPage } from '../features/escalations/EscalationsPage'
 
 
 import { LandingPage } from '../pages/LandingPage'
@@ -113,6 +114,10 @@ const router = createBrowserRouter([
           {
             path: 'feedback',
             element: <FeedbackPage />,
+          },
+          {
+            path: 'escalations',
+            element: <EscalationsPage />,
           },
           {
             path: 'profile',
